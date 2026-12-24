@@ -1,0 +1,2777 @@
+{
+  "metadata": {
+    "region": "서울특별시 성동구 성수동(1가·2가)",
+    "data_period": "2024.01 ~ 2026.12",
+    "sample_size": 107,
+    "valuation_base_ym": "202612",
+    "selected_model": "SEM (Spatial Error Model, ML)",
+    "spatial_weight_matrix": "Row-standardized Inverse-Distance 8-Nearest Neighbors (KNN=8)"
+  },
+  "model_comparison": {
+    "ols": {
+      "aic": 87.9,
+      "log_lik": -34.95,
+      "morans_i_resid": 0.2792,
+      "morans_i_p": 0.0005,
+      "total_price_log_r2": 0.8865,
+      "mape_pct": 28.6,
+      "medape_pct": 20.9
+    },
+    "sar": {
+      "rho": 0.4259,
+      "rho_p": 0.0001,
+      "aic": 78.16,
+      "log_lik": -29.08,
+      "morans_i_resid": 0.0663,
+      "morans_i_p": 0.2514,
+      "total_price_log_r2": 0.9027,
+      "mape_pct": 25.8,
+      "medape_pct": 20.1
+    },
+    "sem": {
+      "lambda": 0.5724,
+      "lambda_se": 0.0921,
+      "lambda_p": 0.0,
+      "aic": 69.43,
+      "log_lik": -24.71,
+      "morans_i_resid": 0.0046,
+      "morans_i_p": 0.939,
+      "total_price_log_r2": 0.9141,
+      "mape_pct": 24.0,
+      "medape_pct": 15.7,
+      "coefficients": [
+        {
+          "variable": "const",
+          "label": "절편",
+          "coef": 10.6924,
+          "se": 0.774,
+          "p_value": 0.0
+        },
+        {
+          "variable": "time_idx",
+          "label": "거래시점 추세(월)",
+          "coef": 0.0088,
+          "se": 0.0029,
+          "p_value": 0.0025
+        },
+        {
+          "variable": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "coef": 0.0759,
+          "se": 0.0769,
+          "p_value": 0.3236
+        },
+        {
+          "variable": "bldg_age",
+          "label": "건축연령(년)",
+          "coef": -0.0012,
+          "se": 0.0029,
+          "p_value": 0.6767
+        },
+        {
+          "variable": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "coef": -0.2521,
+          "se": 0.1182,
+          "p_value": 0.0329
+        },
+        {
+          "variable": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "coef": 0.1756,
+          "se": 0.0691,
+          "p_value": 0.011
+        },
+        {
+          "variable": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "coef": 0.1378,
+          "se": 0.0881,
+          "p_value": 0.1178
+        },
+        {
+          "variable": "has_elevator",
+          "label": "승강기 보유",
+          "coef": 0.2053,
+          "se": 0.1154,
+          "p_value": 0.0751
+        }
+      ]
+    }
+  },
+  "district_insights": {
+    "연무장길 핵심 상권": {
+      "summary": "성수동 팝업스토어·플래그십 스토어 중심축. 2024~2026년 기준 토지 평당가 최고가 형성 구간으로, 강력한 양(+)의 공간 파급효과(+15% ~ +33%)가 관측됨.",
+      "avg_pplp_manwon": 24182.0,
+      "key_drivers": [
+        "글로벌 패션·뷰티 팝업 수요 집중",
+        "적벽돌 구축 리모델링 선호로 건축연령 감가 미미",
+        "성수역 3·4번 출구 유동인구 직결"
+      ],
+      "risks": [
+        "단기 급등에 따른 임대료 부담 및 수익률(Cap Rate) 압축",
+        "이면 골목과 메인 동선 간 미세 입지 격차 확대"
+      ]
+    },
+    "서울숲·아뜰리에길 상권": {
+      "summary": "서울숲 공원 인접 카페·편집숍·F&B 밀집 구역. 소형 통건물(꼬마빌딩) 거래가 활발하며, 뚝섬역·서울숲역 더블 역세권 수혜.",
+      "avg_pplp_manwon": 15616.0,
+      "key_drivers": [
+        "주말·평일 꾸준한 공원 및 F&B 방문객",
+        "소규모 대지(30~50평) 신축·리모델링 밸류애드 수요"
+      ],
+      "risks": [
+        "주거지역(제2·3종일반주거) 비율이 높아 용적률 확장 한계"
+      ]
+    },
+    "성수역·아차산로 오피스 상권": {
+      "summary": "아차산로·성수이로 중심의 중대형 신축 오피스 및 IT·패션 사옥 밀집지. 준공업지역 용적률 혜택으로 대형 프라임 자산 거래 집중.",
+      "avg_pplp_manwon": 16657.0,
+      "key_drivers": [
+        "IT·콘텐츠·패션 기업 본사 이전 수요",
+        "준공업지역 높은 개발 밀도 및 대로변 가시성"
+      ],
+      "risks": [
+        "신규 오피스 공급 확대에 따른 공실 및 임차인 유치 경쟁"
+      ]
+    },
+    "뚝섬역·성수일로 상권": {
+      "summary": "성수동1가 핵심 업무·상업 혼재 구역. 뚝섬역 역세권 접근성과 서울숲·연무장길 연결 동선으로 코너 입지 프리미엄이 크게 반영됨.",
+      "avg_pplp_manwon": 17929.0,
+      "key_drivers": [
+        "뚝섬역 도보 5분 내 초역세권 오피스·근생 수요",
+        "연무장길 상권의 서측 확장 수혜"
+      ],
+      "risks": [
+        "블록별 상권 활성화 편차 존재"
+      ]
+    }
+  },
+  "demo_buildings": [
+    {
+      "id": "seongsu_01",
+      "name": "팔레트성수",
+      "subdistrict": "서울숲·아뜰리에길 상권",
+      "dong": "성수동1가",
+      "road_address": "서울 성동구 서울숲7길 9",
+      "jibun_address": "서울특별시 성동구 성수동1가 685-291",
+      "lat": 37.548506,
+      "lng": 127.042958,
+      "specs": {
+        "land_area_m2": 99.0,
+        "land_area_pyeong": 29.9,
+        "building_area_m2": 329.8,
+        "actual_far_pct": 333.1,
+        "built_year": 2024,
+        "floors_above": 7,
+        "floors_below": 1,
+        "zoning": "준주거",
+        "main_use": "제2종근린생활",
+        "road_condition": "8m미만",
+        "elevator_cnt": 1,
+        "parking_cnt": 2,
+        "nearest_station": "뚝섬역",
+        "dist_subway_m": 416.0
+      },
+      "transaction": {
+        "trade_ym": "202606",
+        "trade_day": 11,
+        "trade_type": "중개거래",
+        "actual_price_eok": 49.0,
+        "actual_pplp_manwon": 16362.0
+      },
+      "valuation": {
+        "status_code": "UNDERVALUED",
+        "status_label": "저평가",
+        "status_color": "#10b981",
+        "gap_pct": -20.3,
+        "ols_fair_price_eok": 58.4,
+        "sem_intrinsic_price_eok": 59.9,
+        "sem_spatial_spillover_eok": 1.6,
+        "sem_spatial_spillover_pct": 2.6,
+        "sem_fair_price_at_trade_eok": 61.5,
+        "sem_fair_pplp_at_trade_manwon": 20530.0,
+        "sem_fair_price_202612_eok": 64.8,
+        "sem_fair_pplp_202612_manwon": 21644.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": 18.6
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": -9.4
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": 9.1
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": 4.4
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": 4.3
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": 3.9
+        },
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": 2.6
+        },
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": -0.0
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "서울숲길 50",
+          "road_address": "서울 성동구 서울숲길 50",
+          "distance_m": 67.0,
+          "trade_ym": "202509",
+          "actual_price_eok": 260.0,
+          "price_per_land_pyeong_manwon": 16248.0,
+          "land_area_m2": 529.0,
+          "building_area_m2": 1129.3,
+          "built_year": 1988,
+          "road_condition": "25m미만",
+          "zoning": "준주거",
+          "lat": 37.547905,
+          "lng": 127.042976
+        },
+        {
+          "name": "서울숲길 52",
+          "road_address": "서울 성동구 서울숲길 52",
+          "distance_m": 75.0,
+          "trade_ym": "202509",
+          "actual_price_eok": 186.0,
+          "price_per_land_pyeong_manwon": 14888.0,
+          "land_area_m2": 413.0,
+          "building_area_m2": 1042.6,
+          "built_year": 1984,
+          "road_condition": "25m미만",
+          "zoning": "준주거",
+          "lat": 37.547867,
+          "lng": 127.043243
+        },
+        {
+          "name": "Forest Seongsu",
+          "road_address": "서울 성동구 서울숲6길 13",
+          "distance_m": 88.0,
+          "trade_ym": "202408",
+          "actual_price_eok": 119.0,
+          "price_per_land_pyeong_manwon": 17030.0,
+          "land_area_m2": 231.0,
+          "building_area_m2": 576.1,
+          "built_year": 2021,
+          "road_condition": "8m미만",
+          "zoning": "제2종일반주거",
+          "lat": 37.547717,
+          "lng": 127.043066
+        },
+        {
+          "name": "왕십리로 107",
+          "road_address": "서울 성동구 왕십리로 107",
+          "distance_m": 197.0,
+          "trade_ym": "202510",
+          "actual_price_eok": 64.5,
+          "price_per_land_pyeong_manwon": 16277.0,
+          "land_area_m2": 131.0,
+          "building_area_m2": 129.2,
+          "built_year": 1977,
+          "road_condition": "25m이상",
+          "zoning": "제2종일반주거",
+          "lat": 37.54715,
+          "lng": 127.044412
+        },
+        {
+          "name": "왕십리로5길 12-2",
+          "road_address": "서울 성동구 왕십리로5길 12-2",
+          "distance_m": 199.0,
+          "trade_ym": "202606",
+          "actual_price_eok": 20.5,
+          "price_per_land_pyeong_manwon": 15760.0,
+          "land_area_m2": 43.0,
+          "building_area_m2": 80.5,
+          "built_year": 1969,
+          "road_condition": "12m미만",
+          "zoning": "제2종일반주거",
+          "lat": 37.547078,
+          "lng": 127.044332
+        }
+      ]
+    },
+    {
+      "id": "seongsu_02",
+      "name": "DL 성수",
+      "subdistrict": "성수역·아차산로 오피스 상권",
+      "dong": "성수동2가",
+      "road_address": "서울 성동구 성수이로 127",
+      "jibun_address": "서울특별시 성동구 성수동2가 289-8",
+      "lat": 37.54628,
+      "lng": 127.057367,
+      "specs": {
+        "land_area_m2": 680.7,
+        "land_area_pyeong": 205.9,
+        "building_area_m2": 3243.8,
+        "actual_far_pct": 476.5,
+        "built_year": 2015,
+        "floors_above": 8,
+        "floors_below": 1,
+        "zoning": "준공업",
+        "main_use": "제1종근린생활",
+        "road_condition": "25m미만",
+        "elevator_cnt": 1,
+        "parking_cnt": 31,
+        "nearest_station": "성수역",
+        "dist_subway_m": 226.0
+      },
+      "transaction": {
+        "trade_ym": "202508",
+        "trade_day": 1,
+        "trade_type": "중개거래",
+        "actual_price_eok": 360.0,
+        "actual_pplp_manwon": 17483.0
+      },
+      "valuation": {
+        "status_code": "UNDERVALUED",
+        "status_label": "저평가",
+        "status_color": "#10b981",
+        "gap_pct": -21.3,
+        "ols_fair_price_eok": 507.1,
+        "sem_intrinsic_price_eok": 533.0,
+        "sem_spatial_spillover_eok": -75.7,
+        "sem_spatial_spillover_pct": -14.2,
+        "sem_fair_price_at_trade_eok": 457.3,
+        "sem_fair_pplp_at_trade_manwon": 22209.0,
+        "sem_fair_price_202612_eok": 526.5,
+        "sem_fair_pplp_202612_manwon": 25569.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": 18.6
+        },
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": 16.5
+        },
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": -14.2
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": 8.0
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": 7.2
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": 3.9
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": 3.3
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": -0.1
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "아차산로7길 16",
+          "road_address": "서울 성동구 아차산로7길 16",
+          "distance_m": 224.0,
+          "trade_ym": "202510",
+          "actual_price_eok": 75.5,
+          "price_per_land_pyeong_manwon": 14579.0,
+          "land_area_m2": 171.2,
+          "building_area_m2": 185.9,
+          "built_year": 1973,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.546597,
+          "lng": 127.054862
+        },
+        {
+          "name": "김주필의원",
+          "road_address": "서울 성동구 아차산로7가길 1",
+          "distance_m": 236.0,
+          "trade_ym": "202609",
+          "actual_price_eok": 73.0,
+          "price_per_land_pyeong_manwon": 13370.0,
+          "land_area_m2": 180.5,
+          "building_area_m2": 461.1,
+          "built_year": 1984,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.546227,
+          "lng": 127.05469
+        },
+        {
+          "name": "세종빌딩",
+          "road_address": "서울 성동구 성수이로20길 3",
+          "distance_m": 281.0,
+          "trade_ym": "202503",
+          "actual_price_eok": 535.0,
+          "price_per_land_pyeong_manwon": 26405.0,
+          "land_area_m2": 669.8,
+          "building_area_m2": 3725.7,
+          "built_year": 2013,
+          "road_condition": "25m미만",
+          "zoning": "준공업",
+          "lat": 37.543737,
+          "lng": 127.057215
+        },
+        {
+          "name": "아차산로7길 43-7",
+          "road_address": "서울 성동구 아차산로7길 43-7",
+          "distance_m": 335.0,
+          "trade_ym": "202609",
+          "actual_price_eok": 25.0,
+          "price_per_land_pyeong_manwon": 7554.0,
+          "land_area_m2": 109.4,
+          "building_area_m2": 195.0,
+          "built_year": 2022,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.548924,
+          "lng": 127.055521
+        },
+        {
+          "name": "광나루로 238",
+          "road_address": "서울 성동구 광나루로 238",
+          "distance_m": 344.0,
+          "trade_ym": "202604",
+          "actual_price_eok": 108.0,
+          "price_per_land_pyeong_manwon": 11893.0,
+          "land_area_m2": 300.2,
+          "building_area_m2": 588.4,
+          "built_year": 1981,
+          "road_condition": "25m이상",
+          "zoning": "준공업",
+          "lat": 37.549233,
+          "lng": 127.05615
+        }
+      ]
+    },
+    {
+      "id": "seongsu_03",
+      "name": "팩토리얼성수",
+      "subdistrict": "연무장길 핵심 상권",
+      "dong": "성수동2가",
+      "road_address": "서울 성동구 연무장7길 13",
+      "jibun_address": "서울특별시 성동구 성수동2가 314-11",
+      "lat": 37.544183,
+      "lng": 127.054483,
+      "specs": {
+        "land_area_m2": 2528.6,
+        "land_area_pyeong": 764.9,
+        "building_area_m2": 21059.8,
+        "actual_far_pct": 832.9,
+        "built_year": 2024,
+        "floors_above": 10,
+        "floors_below": 5,
+        "zoning": "준공업",
+        "main_use": "업무",
+        "road_condition": "12m미만",
+        "elevator_cnt": 5,
+        "parking_cnt": 151,
+        "nearest_station": "성수역",
+        "dist_subway_m": 138.0
+      },
+      "transaction": {
+        "trade_ym": "202512",
+        "trade_day": 22,
+        "trade_type": "직거래",
+        "actual_price_eok": 2548.2,
+        "actual_pplp_manwon": 33315.0
+      },
+      "valuation": {
+        "status_code": "UNDERVALUED",
+        "status_label": "저평가",
+        "status_color": "#10b981",
+        "gap_pct": -11.9,
+        "ols_fair_price_eok": 2363.3,
+        "sem_intrinsic_price_eok": 2451.3,
+        "sem_spatial_spillover_eok": 440.1,
+        "sem_spatial_spillover_pct": 18.0,
+        "sem_fair_price_at_trade_eok": 2891.4,
+        "sem_fair_pplp_at_trade_manwon": 37801.0,
+        "sem_fair_price_202612_eok": 3213.6,
+        "sem_fair_pplp_202612_manwon": 42014.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": 32.1
+        },
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": 18.6
+        },
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": 18.0
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": 11.8
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": 8.0
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": 4.4
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": 3.9
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": 3.5
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "연무장5가길 16",
+          "road_address": "서울 성동구 연무장5가길 16",
+          "distance_m": 75.0,
+          "trade_ym": "202512",
+          "actual_price_eok": 123.0,
+          "price_per_land_pyeong_manwon": 31063.0,
+          "land_area_m2": 130.9,
+          "building_area_m2": 138.5,
+          "built_year": 1973,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.543517,
+          "lng": 127.05435
+        },
+        {
+          "name": "린빌딩",
+          "road_address": "서울 성동구 연무장7길 7-1",
+          "distance_m": 79.0,
+          "trade_ym": "202402",
+          "actual_price_eok": 86.0,
+          "price_per_land_pyeong_manwon": 19419.0,
+          "land_area_m2": 146.4,
+          "building_area_m2": 399.1,
+          "built_year": 1986,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.543472,
+          "lng": 127.054451
+        },
+        {
+          "name": "연무장7길 8",
+          "road_address": "서울 성동구 연무장7길 8",
+          "distance_m": 97.0,
+          "trade_ym": "202507",
+          "actual_price_eok": 127.5,
+          "price_per_land_pyeong_manwon": 26950.0,
+          "land_area_m2": 156.4,
+          "building_area_m2": 293.3,
+          "built_year": 1985,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.543314,
+          "lng": 127.054605
+        },
+        {
+          "name": "연무장길 41-18",
+          "road_address": "서울 성동구 연무장길 41-18",
+          "distance_m": 106.0,
+          "trade_ym": "202608",
+          "actual_price_eok": 64.5,
+          "price_per_land_pyeong_manwon": 19419.0,
+          "land_area_m2": 109.8,
+          "building_area_m2": 188.2,
+          "built_year": 1985,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.543252,
+          "lng": 127.054195
+        },
+        {
+          "name": "투윈빌딩Ⅲ",
+          "road_address": "서울 성동구 연무장7가길 2",
+          "distance_m": 120.0,
+          "trade_ym": "202510",
+          "actual_price_eok": 90.0,
+          "price_per_land_pyeong_manwon": 21026.0,
+          "land_area_m2": 141.5,
+          "building_area_m2": 365.5,
+          "built_year": 1995,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.543107,
+          "lng": 127.054636
+        }
+      ]
+    },
+    {
+      "id": "seongsu_04",
+      "name": "메종앨리",
+      "subdistrict": "연무장길 핵심 상권",
+      "dong": "성수동2가",
+      "road_address": "서울 성동구 연무장길 5-9",
+      "jibun_address": "서울특별시 성동구 성수동2가 301-61",
+      "lat": 37.544249,
+      "lng": 127.050365,
+      "specs": {
+        "land_area_m2": 101.8,
+        "land_area_pyeong": 30.8,
+        "building_area_m2": 117.0,
+        "actual_far_pct": 114.9,
+        "built_year": 1973,
+        "floors_above": 2,
+        "floors_below": 1,
+        "zoning": "준공업",
+        "main_use": "제2종근린생활",
+        "road_condition": "8m미만",
+        "elevator_cnt": 0,
+        "parking_cnt": 0,
+        "nearest_station": "뚝섬역",
+        "dist_subway_m": 420.0
+      },
+      "transaction": {
+        "trade_ym": "202606",
+        "trade_day": 5,
+        "trade_type": "중개거래",
+        "actual_price_eok": 51.3,
+        "actual_pplp_manwon": 16659.0
+      },
+      "valuation": {
+        "status_code": "UNDERVALUED",
+        "status_label": "저평가",
+        "status_color": "#10b981",
+        "gap_pct": -11.3,
+        "ols_fair_price_eok": 48.8,
+        "sem_intrinsic_price_eok": 43.4,
+        "sem_spatial_spillover_eok": 14.4,
+        "sem_spatial_spillover_pct": 33.2,
+        "sem_fair_price_at_trade_eok": 57.8,
+        "sem_fair_pplp_at_trade_manwon": 18776.0,
+        "sem_fair_price_202612_eok": 61.0,
+        "sem_fair_pplp_202612_manwon": 19795.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": 33.2
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": -9.4
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": 9.1
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": 3.9
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": -3.8
+        },
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": -3.4
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": -1.8
+        },
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": -0.3
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "연무장길 5-10",
+          "road_address": "서울 성동구 연무장길 5-10",
+          "distance_m": 10.0,
+          "trade_ym": "202603",
+          "actual_price_eok": 39.5,
+          "price_per_land_pyeong_manwon": 13574.0,
+          "land_area_m2": 96.2,
+          "building_area_m2": 110.6,
+          "built_year": 1973,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.544208,
+          "lng": 127.050467
+        },
+        {
+          "name": "연무장길 5",
+          "road_address": "서울 성동구 연무장길 5",
+          "distance_m": 22.0,
+          "trade_ym": "202607",
+          "actual_price_eok": 187.0,
+          "price_per_land_pyeong_manwon": 54852.0,
+          "land_area_m2": 112.7,
+          "building_area_m2": 268.6,
+          "built_year": 1984,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.544074,
+          "lng": 127.050259
+        },
+        {
+          "name": "KEY빌딩",
+          "road_address": "서울 성동구 성수일로 45",
+          "distance_m": 79.0,
+          "trade_ym": "202511",
+          "actual_price_eok": 220.0,
+          "price_per_land_pyeong_manwon": 39355.0,
+          "land_area_m2": 184.8,
+          "building_area_m2": 536.6,
+          "built_year": 2009,
+          "road_condition": "25m미만",
+          "zoning": "준공업",
+          "lat": 37.544525,
+          "lng": 127.049535
+        },
+        {
+          "name": "연무장길 14-2",
+          "road_address": "서울 성동구 연무장길 14-2",
+          "distance_m": 80.0,
+          "trade_ym": "202411",
+          "actual_price_eok": 213.0,
+          "price_per_land_pyeong_manwon": 26069.0,
+          "land_area_m2": 270.1,
+          "building_area_m2": 705.2,
+          "built_year": 1989,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.543669,
+          "lng": 127.050912
+        },
+        {
+          "name": "성수일로 47",
+          "road_address": "서울 성동구 성수일로 47",
+          "distance_m": 95.0,
+          "trade_ym": "202607",
+          "actual_price_eok": 343.5,
+          "price_per_land_pyeong_manwon": 16626.0,
+          "land_area_m2": 683.0,
+          "building_area_m2": 890.5,
+          "built_year": 1964,
+          "road_condition": "25m미만",
+          "zoning": "준공업",
+          "lat": 37.544733,
+          "lng": 127.04948
+        }
+      ]
+    },
+    {
+      "id": "seongsu_05",
+      "name": "CORNER19",
+      "subdistrict": "연무장길 핵심 상권",
+      "dong": "성수동2가",
+      "road_address": "서울 성동구 연무장5길 14",
+      "jibun_address": "서울특별시 성동구 성수동2가 314-19",
+      "lat": 37.544295,
+      "lng": 127.053053,
+      "specs": {
+        "land_area_m2": 418.5,
+        "land_area_pyeong": 126.6,
+        "building_area_m2": 2249.6,
+        "actual_far_pct": 537.5,
+        "built_year": 2021,
+        "floors_above": 7,
+        "floors_below": 3,
+        "zoning": "준공업",
+        "main_use": "제2종근린생활",
+        "road_condition": "8m미만",
+        "elevator_cnt": 1,
+        "parking_cnt": 16,
+        "nearest_station": "성수역",
+        "dist_subway_m": 258.0
+      },
+      "transaction": {
+        "trade_ym": "202611",
+        "trade_day": 20,
+        "trade_type": "직거래",
+        "actual_price_eok": 355.0,
+        "actual_pplp_manwon": 28042.0
+      },
+      "valuation": {
+        "status_code": "FAIR",
+        "status_label": "적정가",
+        "status_color": "#3b82f6",
+        "gap_pct": -4.9,
+        "ols_fair_price_eok": 304.8,
+        "sem_intrinsic_price_eok": 308.4,
+        "sem_spatial_spillover_eok": 64.8,
+        "sem_spatial_spillover_pct": 21.0,
+        "sem_fair_price_at_trade_eok": 373.2,
+        "sem_fair_pplp_at_trade_manwon": 29479.0,
+        "sem_fair_price_202612_eok": 376.5,
+        "sem_fair_pplp_202612_manwon": 29740.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": 21.0
+        },
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": 18.6
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": 14.0
+        },
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": 12.7
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": -9.4
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": 8.1
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": 4.0
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": 3.9
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "팩토리얼성수",
+          "road_address": "서울 성동구 연무장7길 13",
+          "distance_m": 127.0,
+          "trade_ym": "202512",
+          "actual_price_eok": 2548.2,
+          "price_per_land_pyeong_manwon": 33315.0,
+          "land_area_m2": 2528.6,
+          "building_area_m2": 21059.8,
+          "built_year": 2024,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.544183,
+          "lng": 127.054483
+        },
+        {
+          "name": "연무장5가길 16",
+          "road_address": "서울 성동구 연무장5가길 16",
+          "distance_m": 143.0,
+          "trade_ym": "202512",
+          "actual_price_eok": 123.0,
+          "price_per_land_pyeong_manwon": 31063.0,
+          "land_area_m2": 130.9,
+          "building_area_m2": 138.5,
+          "built_year": 1973,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.543517,
+          "lng": 127.05435
+        },
+        {
+          "name": "성수이로7길 46",
+          "road_address": "서울 성동구 성수이로7길 46",
+          "distance_m": 146.0,
+          "trade_ym": "202504",
+          "actual_price_eok": 110.0,
+          "price_per_land_pyeong_manwon": 30253.0,
+          "land_area_m2": 120.2,
+          "building_area_m2": 172.7,
+          "built_year": 1976,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.542982,
+          "lng": 127.053226
+        },
+        {
+          "name": "연무장길 41-9",
+          "road_address": "서울 성동구 연무장길 41-9",
+          "distance_m": 152.0,
+          "trade_ym": "202601",
+          "actual_price_eok": 57.5,
+          "price_per_land_pyeong_manwon": 17312.0,
+          "land_area_m2": 109.8,
+          "building_area_m2": 65.9,
+          "built_year": 1971,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.543133,
+          "lng": 127.053976
+        },
+        {
+          "name": "연무장길 41-18",
+          "road_address": "서울 성동구 연무장길 41-18",
+          "distance_m": 153.0,
+          "trade_ym": "202608",
+          "actual_price_eok": 64.5,
+          "price_per_land_pyeong_manwon": 19419.0,
+          "land_area_m2": 109.8,
+          "building_area_m2": 188.2,
+          "built_year": 1985,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.543252,
+          "lng": 127.054195
+        }
+      ]
+    },
+    {
+      "id": "seongsu_06",
+      "name": "투윈빌딩Ⅲ",
+      "subdistrict": "연무장길 핵심 상권",
+      "dong": "성수동2가",
+      "road_address": "서울 성동구 연무장7가길 2",
+      "jibun_address": "서울특별시 성동구 성수동2가 315-52",
+      "lat": 37.543107,
+      "lng": 127.054636,
+      "specs": {
+        "land_area_m2": 141.5,
+        "land_area_pyeong": 42.8,
+        "building_area_m2": 365.5,
+        "actual_far_pct": 258.3,
+        "built_year": 1995,
+        "floors_above": 4,
+        "floors_below": 1,
+        "zoning": "준공업",
+        "main_use": "제2종근린생활",
+        "road_condition": "8m미만",
+        "elevator_cnt": 0,
+        "parking_cnt": 2,
+        "nearest_station": "성수역",
+        "dist_subway_m": 201.0
+      },
+      "transaction": {
+        "trade_ym": "202510",
+        "trade_day": 3,
+        "trade_type": "중개거래",
+        "actual_price_eok": 90.0,
+        "actual_pplp_manwon": 21026.0
+      },
+      "valuation": {
+        "status_code": "FAIR",
+        "status_label": "적정가",
+        "status_color": "#3b82f6",
+        "gap_pct": 2.0,
+        "ols_fair_price_eok": 84.6,
+        "sem_intrinsic_price_eok": 73.9,
+        "sem_spatial_spillover_eok": 14.4,
+        "sem_spatial_spillover_pct": 19.4,
+        "sem_fair_price_at_trade_eok": 88.3,
+        "sem_fair_pplp_at_trade_manwon": 20624.0,
+        "sem_fair_price_202612_eok": 99.9,
+        "sem_fair_pplp_202612_manwon": 23330.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": 20.0
+        },
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": 19.4
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": -9.4
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": 3.9
+        },
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": -3.4
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": 2.3
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": 1.7
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": 0.8
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "연무장7길 8",
+          "road_address": "서울 성동구 연무장7길 8",
+          "distance_m": 23.0,
+          "trade_ym": "202507",
+          "actual_price_eok": 127.5,
+          "price_per_land_pyeong_manwon": 26950.0,
+          "land_area_m2": 156.4,
+          "building_area_m2": 293.3,
+          "built_year": 1985,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.543314,
+          "lng": 127.054605
+        },
+        {
+          "name": "연무장길 41-18",
+          "road_address": "서울 성동구 연무장길 41-18",
+          "distance_m": 42.0,
+          "trade_ym": "202608",
+          "actual_price_eok": 64.5,
+          "price_per_land_pyeong_manwon": 19419.0,
+          "land_area_m2": 109.8,
+          "building_area_m2": 188.2,
+          "built_year": 1985,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.543252,
+          "lng": 127.054195
+        },
+        {
+          "name": "린빌딩",
+          "road_address": "서울 성동구 연무장7길 7-1",
+          "distance_m": 43.0,
+          "trade_ym": "202402",
+          "actual_price_eok": 86.0,
+          "price_per_land_pyeong_manwon": 19419.0,
+          "land_area_m2": 146.4,
+          "building_area_m2": 399.1,
+          "built_year": 1986,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.543472,
+          "lng": 127.054451
+        },
+        {
+          "name": "연무장5가길 16",
+          "road_address": "서울 성동구 연무장5가길 16",
+          "distance_m": 52.0,
+          "trade_ym": "202512",
+          "actual_price_eok": 123.0,
+          "price_per_land_pyeong_manwon": 31063.0,
+          "land_area_m2": 130.9,
+          "building_area_m2": 138.5,
+          "built_year": 1973,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.543517,
+          "lng": 127.05435
+        },
+        {
+          "name": "연무장길 43",
+          "road_address": "서울 성동구 연무장길 43",
+          "distance_m": 55.0,
+          "trade_ym": "202603",
+          "actual_price_eok": 123.0,
+          "price_per_land_pyeong_manwon": 21423.0,
+          "land_area_m2": 189.8,
+          "building_area_m2": 248.0,
+          "built_year": 1972,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.54294,
+          "lng": 127.054048
+        }
+      ]
+    },
+    {
+      "id": "seongsu_07",
+      "name": "메종포레스트",
+      "subdistrict": "서울숲·아뜰리에길 상권",
+      "dong": "성수동1가",
+      "road_address": "서울 성동구 서울숲2길 11-13",
+      "jibun_address": "서울특별시 성동구 성수동1가 685-442",
+      "lat": 37.547704,
+      "lng": 127.039981,
+      "specs": {
+        "land_area_m2": 136.0,
+        "land_area_pyeong": 41.1,
+        "building_area_m2": 209.3,
+        "actual_far_pct": 153.9,
+        "built_year": 1990,
+        "floors_above": 2,
+        "floors_below": 1,
+        "zoning": "제2종일반주거",
+        "main_use": "제2종근린생활",
+        "road_condition": "8m미만",
+        "elevator_cnt": 0,
+        "parking_cnt": 0,
+        "nearest_station": "서울숲역",
+        "dist_subway_m": 616.0
+      },
+      "transaction": {
+        "trade_ym": "202606",
+        "trade_day": 18,
+        "trade_type": "중개거래",
+        "actual_price_eok": 57.5,
+        "actual_pplp_manwon": 13977.0
+      },
+      "valuation": {
+        "status_code": "FAIR",
+        "status_label": "적정가",
+        "status_color": "#3b82f6",
+        "gap_pct": 4.4,
+        "ols_fair_price_eok": 53.8,
+        "sem_intrinsic_price_eok": 47.9,
+        "sem_spatial_spillover_eok": 7.2,
+        "sem_spatial_spillover_pct": 15.0,
+        "sem_fair_price_at_trade_eok": 55.1,
+        "sem_fair_pplp_at_trade_manwon": 13384.0,
+        "sem_fair_price_202612_eok": 58.0,
+        "sem_fair_pplp_202612_manwon": 14110.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": 15.0
+        },
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": -9.5
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": -9.4
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": -9.4
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": 9.1
+        },
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": -3.4
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": -1.6
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": 0.2
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "서울숲2길 15",
+          "road_address": "서울 성동구 서울숲2길 15",
+          "distance_m": 53.0,
+          "trade_ym": "202403",
+          "actual_price_eok": 31.4,
+          "price_per_land_pyeong_manwon": 9268.0,
+          "land_area_m2": 112.0,
+          "building_area_m2": 245.8,
+          "built_year": 1994,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.5473,
+          "lng": 127.040312
+        },
+        {
+          "name": "서울숲2길 17",
+          "road_address": "서울 성동구 서울숲2길 17",
+          "distance_m": 73.0,
+          "trade_ym": "202607",
+          "actual_price_eok": 95.0,
+          "price_per_land_pyeong_manwon": 21077.0,
+          "land_area_m2": 149.0,
+          "building_area_m2": 178.7,
+          "built_year": 1975,
+          "road_condition": "8m미만",
+          "zoning": "제2종일반주거",
+          "lat": 37.547259,
+          "lng": 127.040592
+        },
+        {
+          "name": "서울숲2길 20-1",
+          "road_address": "서울 성동구 서울숲2길 20-1",
+          "distance_m": 117.0,
+          "trade_ym": "202608",
+          "actual_price_eok": 80.0,
+          "price_per_land_pyeong_manwon": 20989.0,
+          "land_area_m2": 126.0,
+          "building_area_m2": 290.5,
+          "built_year": 1993,
+          "road_condition": "8m미만",
+          "zoning": "제2종일반주거",
+          "lat": 37.546962,
+          "lng": 127.040934
+        },
+        {
+          "name": "서울숲2길 24",
+          "road_address": "서울 성동구 서울숲2길 24",
+          "distance_m": 155.0,
+          "trade_ym": "202408",
+          "actual_price_eok": 63.0,
+          "price_per_land_pyeong_manwon": 19648.0,
+          "land_area_m2": 106.0,
+          "building_area_m2": 158.7,
+          "built_year": 1977,
+          "road_condition": "8m미만",
+          "zoning": "제2종일반주거",
+          "lat": 37.546844,
+          "lng": 127.041362
+        },
+        {
+          "name": "서울숲길 50",
+          "road_address": "서울 성동구 서울숲길 50",
+          "distance_m": 265.0,
+          "trade_ym": "202509",
+          "actual_price_eok": 260.0,
+          "price_per_land_pyeong_manwon": 16248.0,
+          "land_area_m2": 529.0,
+          "building_area_m2": 1129.3,
+          "built_year": 1988,
+          "road_condition": "25m미만",
+          "zoning": "준주거",
+          "lat": 37.547905,
+          "lng": 127.042976
+        }
+      ]
+    },
+    {
+      "id": "seongsu_08",
+      "name": "슈퍼패스트 서울숲",
+      "subdistrict": "성수역·아차산로 오피스 상권",
+      "dong": "성수동1가",
+      "road_address": "서울 성동구 아차산로 6",
+      "jibun_address": "서울특별시 성동구 성수동1가 656-1731",
+      "lat": 37.547694,
+      "lng": 127.045124,
+      "specs": {
+        "land_area_m2": 1881.0,
+        "land_area_pyeong": 569.0,
+        "building_area_m2": 16968.5,
+        "actual_far_pct": 902.1,
+        "built_year": 2023,
+        "floors_above": 11,
+        "floors_below": 6,
+        "zoning": "준공업",
+        "main_use": "업무",
+        "road_condition": "25m이상",
+        "elevator_cnt": 7,
+        "parking_cnt": 0,
+        "nearest_station": "뚝섬역",
+        "dist_subway_m": 206.0
+      },
+      "transaction": {
+        "trade_ym": "202509",
+        "trade_day": 3,
+        "trade_type": "직거래",
+        "actual_price_eok": 1816.6,
+        "actual_pplp_manwon": 31926.0
+      },
+      "valuation": {
+        "status_code": "OVERVALUED",
+        "status_label": "고평가(프리미엄)",
+        "status_color": "#ef4444",
+        "gap_pct": 16.7,
+        "ols_fair_price_eok": 1498.2,
+        "sem_intrinsic_price_eok": 1612.5,
+        "sem_spatial_spillover_eok": -55.9,
+        "sem_spatial_spillover_pct": -3.5,
+        "sem_fair_price_at_trade_eok": 1556.6,
+        "sem_fair_pplp_at_trade_manwon": 27357.0,
+        "sem_fair_price_202612_eok": 1776.4,
+        "sem_fair_pplp_202612_manwon": 31220.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": 19.3
+        },
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": 18.6
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": 12.5
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": 8.0
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": 4.3
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": 3.9
+        },
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": -3.5
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": 0.8
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "왕십리로10길 1-14",
+          "road_address": "서울 성동구 왕십리로10길 1-14",
+          "distance_m": 32.0,
+          "trade_ym": "202606",
+          "actual_price_eok": 71.5,
+          "price_per_land_pyeong_manwon": 14590.0,
+          "land_area_m2": 162.0,
+          "building_area_m2": 232.7,
+          "built_year": 1970,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.547425,
+          "lng": 127.044983
+        },
+        {
+          "name": "왕십리로10길 5-9",
+          "road_address": "서울 성동구 왕십리로10길 5-9",
+          "distance_m": 53.0,
+          "trade_ym": "202410",
+          "actual_price_eok": 59.0,
+          "price_per_land_pyeong_manwon": 11145.0,
+          "land_area_m2": 175.0,
+          "building_area_m2": 187.4,
+          "built_year": 1971,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.547219,
+          "lng": 127.045237
+        },
+        {
+          "name": "왕십리로 108",
+          "road_address": "서울 성동구 왕십리로 108",
+          "distance_m": 62.0,
+          "trade_ym": "202504",
+          "actual_price_eok": 84.5,
+          "price_per_land_pyeong_manwon": 16930.0,
+          "land_area_m2": 165.0,
+          "building_area_m2": 395.5,
+          "built_year": 1976,
+          "road_condition": "25m이상",
+          "zoning": "준공업",
+          "lat": 37.547199,
+          "lng": 127.044785
+        },
+        {
+          "name": "왕십리로 107",
+          "road_address": "서울 성동구 왕십리로 107",
+          "distance_m": 87.0,
+          "trade_ym": "202510",
+          "actual_price_eok": 64.5,
+          "price_per_land_pyeong_manwon": 16277.0,
+          "land_area_m2": 131.0,
+          "building_area_m2": 129.2,
+          "built_year": 1977,
+          "road_condition": "25m이상",
+          "zoning": "제2종일반주거",
+          "lat": 37.54715,
+          "lng": 127.044412
+        },
+        {
+          "name": "왕십리로5길 12-2",
+          "road_address": "서울 성동구 왕십리로5길 12-2",
+          "distance_m": 98.0,
+          "trade_ym": "202606",
+          "actual_price_eok": 20.5,
+          "price_per_land_pyeong_manwon": 15760.0,
+          "land_area_m2": 43.0,
+          "building_area_m2": 80.5,
+          "built_year": 1969,
+          "road_condition": "12m미만",
+          "zoning": "제2종일반주거",
+          "lat": 37.547078,
+          "lng": 127.044332
+        }
+      ]
+    },
+    {
+      "id": "seongsu_09",
+      "name": "98빌딩",
+      "subdistrict": "연무장길 핵심 상권",
+      "dong": "성수동2가",
+      "road_address": "서울 성동구 연무장길 98",
+      "jibun_address": "서울특별시 성동구 성수동2가 272-11",
+      "lat": 37.540908,
+      "lng": 127.059939,
+      "specs": {
+        "land_area_m2": 380.2,
+        "land_area_pyeong": 115.0,
+        "building_area_m2": 1106.9,
+        "actual_far_pct": 291.1,
+        "built_year": 2003,
+        "floors_above": 5,
+        "floors_below": 0,
+        "zoning": "준공업",
+        "main_use": "제2종근린생활",
+        "road_condition": "12m미만",
+        "elevator_cnt": 0,
+        "parking_cnt": 6,
+        "nearest_station": "성수역",
+        "dist_subway_m": 538.0
+      },
+      "transaction": {
+        "trade_ym": "202409",
+        "trade_day": 11,
+        "trade_type": "중개거래",
+        "actual_price_eok": 245.0,
+        "actual_pplp_manwon": 21302.0
+      },
+      "valuation": {
+        "status_code": "OVERVALUED",
+        "status_label": "고평가(프리미엄)",
+        "status_color": "#ef4444",
+        "gap_pct": 24.3,
+        "ols_fair_price_eok": 167.8,
+        "sem_intrinsic_price_eok": 167.9,
+        "sem_spatial_spillover_eok": 29.2,
+        "sem_spatial_spillover_pct": 17.4,
+        "sem_fair_price_at_trade_eok": 197.1,
+        "sem_fair_pplp_at_trade_manwon": 17136.0,
+        "sem_fair_price_202612_eok": 250.0,
+        "sem_fair_pplp_202612_manwon": 21735.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": 17.4
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": -9.3
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": 8.0
+        },
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": -6.4
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": 3.9
+        },
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": -3.4
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": 3.2
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": 1.8
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "연무장길 100-1",
+          "road_address": "서울 성동구 연무장길 100-1",
+          "distance_m": 18.0,
+          "trade_ym": "202501",
+          "actual_price_eok": 124.5,
+          "price_per_land_pyeong_manwon": 24411.0,
+          "land_area_m2": 168.6,
+          "building_area_m2": 449.1,
+          "built_year": 1991,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.54088,
+          "lng": 127.060145
+        },
+        {
+          "name": "성수이로16길 25",
+          "road_address": "서울 성동구 성수이로16길 25",
+          "distance_m": 73.0,
+          "trade_ym": "202508",
+          "actual_price_eok": 110.0,
+          "price_per_land_pyeong_manwon": 18940.0,
+          "land_area_m2": 192.0,
+          "building_area_m2": 394.8,
+          "built_year": 1985,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.540493,
+          "lng": 127.059292
+        },
+        {
+          "name": "동일로 75-18",
+          "road_address": "서울 성동구 동일로 75-18",
+          "distance_m": 220.0,
+          "trade_ym": "202401",
+          "actual_price_eok": 17.0,
+          "price_per_land_pyeong_manwon": 5854.0,
+          "land_area_m2": 96.0,
+          "building_area_m2": 190.8,
+          "built_year": 1996,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.540102,
+          "lng": 127.062214
+        },
+        {
+          "name": "글로우업리즈(글로우업리즈 2사옥)",
+          "road_address": "서울 성동구 연무장13길 5",
+          "distance_m": 220.0,
+          "trade_ym": "202509",
+          "actual_price_eok": 280.0,
+          "price_per_land_pyeong_manwon": 18643.0,
+          "land_area_m2": 496.5,
+          "building_area_m2": 2282.8,
+          "built_year": 2016,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.542155,
+          "lng": 127.058001
+        },
+        {
+          "name": "뚝섬로15길 27-10",
+          "road_address": "서울 성동구 뚝섬로15길 27-10",
+          "distance_m": 225.0,
+          "trade_ym": "202510",
+          "actual_price_eok": 21.0,
+          "price_per_land_pyeong_manwon": 7012.0,
+          "land_area_m2": 99.0,
+          "building_area_m2": 92.2,
+          "built_year": 1968,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.539281,
+          "lng": 127.061468
+        }
+      ]
+    },
+    {
+      "id": "seongsu_10",
+      "name": "KEY빌딩",
+      "subdistrict": "뚝섬역·성수일로 상권",
+      "dong": "성수동1가",
+      "road_address": "서울 성동구 성수일로 45",
+      "jibun_address": "서울특별시 성동구 성수동1가 16-9",
+      "lat": 37.544525,
+      "lng": 127.049535,
+      "specs": {
+        "land_area_m2": 184.8,
+        "land_area_pyeong": 55.9,
+        "building_area_m2": 536.6,
+        "actual_far_pct": 290.4,
+        "built_year": 2009,
+        "floors_above": 5,
+        "floors_below": 0,
+        "zoning": "준공업",
+        "main_use": "제2종근린생활",
+        "road_condition": "25m미만",
+        "elevator_cnt": 1,
+        "parking_cnt": 4,
+        "nearest_station": "뚝섬역",
+        "dist_subway_m": 352.0
+      },
+      "transaction": {
+        "trade_ym": "202511",
+        "trade_day": 28,
+        "trade_type": "중개거래",
+        "actual_price_eok": 220.0,
+        "actual_pplp_manwon": 39355.0
+      },
+      "valuation": {
+        "status_code": "OVERVALUED",
+        "status_label": "고평가(프리미엄)",
+        "status_color": "#ef4444",
+        "gap_pct": 52.2,
+        "ols_fair_price_eok": 119.7,
+        "sem_intrinsic_price_eok": 127.0,
+        "sem_spatial_spillover_eok": 17.5,
+        "sem_spatial_spillover_pct": 13.8,
+        "sem_fair_price_at_trade_eok": 144.5,
+        "sem_fair_pplp_at_trade_manwon": 25852.0,
+        "sem_fair_price_202612_eok": 162.0,
+        "sem_fair_pplp_202612_manwon": 28988.0
+      },
+      "factor_contributions": [
+        {
+          "factor": "has_elevator",
+          "label": "승강기 보유",
+          "impact_pct": 18.6
+        },
+        {
+          "factor": "spatial_spillover",
+          "label": "주변 상권 공간 파급효과 (λWu)",
+          "impact_pct": 13.8
+        },
+        {
+          "factor": "is_wide_road",
+          "label": "8m 이상 도로 접면",
+          "impact_pct": 8.0
+        },
+        {
+          "factor": "log_dist_subway",
+          "label": "지하철역 거리(로그)",
+          "impact_pct": 4.2
+        },
+        {
+          "factor": "is_semi_ind",
+          "label": "준공업·준주거 지역",
+          "impact_pct": 3.9
+        },
+        {
+          "factor": "log_actual_far",
+          "label": "실제 용적률(로그)",
+          "impact_pct": 3.2
+        },
+        {
+          "factor": "time_idx",
+          "label": "거래시점 추세(월)",
+          "impact_pct": 2.6
+        },
+        {
+          "factor": "bldg_age",
+          "label": "건축연령(년)",
+          "impact_pct": 2.5
+        }
+      ],
+      "nearby_comparables": [
+        {
+          "name": "성수일로 47",
+          "road_address": "서울 성동구 성수일로 47",
+          "distance_m": 24.0,
+          "trade_ym": "202607",
+          "actual_price_eok": 343.5,
+          "price_per_land_pyeong_manwon": 16626.0,
+          "land_area_m2": 683.0,
+          "building_area_m2": 890.5,
+          "built_year": 1964,
+          "road_condition": "25m미만",
+          "zoning": "준공업",
+          "lat": 37.544733,
+          "lng": 127.04948
+        },
+        {
+          "name": "상원1길 11",
+          "road_address": "서울 성동구 상원1길 11",
+          "distance_m": 73.0,
+          "trade_ym": "202507",
+          "actual_price_eok": 20.5,
+          "price_per_land_pyeong_manwon": 15760.0,
+          "land_area_m2": 43.0,
+          "building_area_m2": 39.0,
+          "built_year": 1971,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.544954,
+          "lng": 127.048903
+        },
+        {
+          "name": "메종앨리",
+          "road_address": "서울 성동구 연무장길 5-9",
+          "distance_m": 79.0,
+          "trade_ym": "202606",
+          "actual_price_eok": 51.3,
+          "price_per_land_pyeong_manwon": 16659.0,
+          "land_area_m2": 101.8,
+          "building_area_m2": 117.0,
+          "built_year": 1973,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.544249,
+          "lng": 127.050365
+        },
+        {
+          "name": "연무장길 5",
+          "road_address": "서울 성동구 연무장길 5",
+          "distance_m": 81.0,
+          "trade_ym": "202607",
+          "actual_price_eok": 187.0,
+          "price_per_land_pyeong_manwon": 54852.0,
+          "land_area_m2": 112.7,
+          "building_area_m2": 268.6,
+          "built_year": 1984,
+          "road_condition": "12m미만",
+          "zoning": "준공업",
+          "lat": 37.544074,
+          "lng": 127.050259
+        },
+        {
+          "name": "연무장길 5-10",
+          "road_address": "서울 성동구 연무장길 5-10",
+          "distance_m": 89.0,
+          "trade_ym": "202603",
+          "actual_price_eok": 39.5,
+          "price_per_land_pyeong_manwon": 13574.0,
+          "land_area_m2": 96.2,
+          "building_area_m2": 110.6,
+          "built_year": 1973,
+          "road_condition": "8m미만",
+          "zoning": "준공업",
+          "lat": 37.544208,
+          "lng": 127.050467
+        }
+      ]
+    }
+  ],
+  "all_trades_context": [
+    {
+      "lat": 37.540102,
+      "lng": 127.062214,
+      "pplp": 5854.0,
+      "price_eok": 17.0,
+      "spillover_pct": 0.2,
+      "trade_ym": "202401",
+      "addr": "동일로 75-18"
+    },
+    {
+      "lat": 37.54554,
+      "lng": 127.046,
+      "pplp": 12079.0,
+      "price_eok": 47.5,
+      "spillover_pct": -12.8,
+      "trade_ym": "202401",
+      "addr": "왕십리로4가길 3"
+    },
+    {
+      "lat": 37.543472,
+      "lng": 127.054451,
+      "pplp": 19419.0,
+      "price_eok": 86.0,
+      "spillover_pct": 22.4,
+      "trade_ym": "202402",
+      "addr": "연무장7길 7-1"
+    },
+    {
+      "lat": 37.535945,
+      "lng": 127.059227,
+      "pplp": 10042.0,
+      "price_eok": 16.1,
+      "spillover_pct": -10.2,
+      "trade_ym": "202402",
+      "addr": "둘레23길 14"
+    },
+    {
+      "lat": 37.545695,
+      "lng": 127.046404,
+      "pplp": 7764.0,
+      "price_eok": 15.5,
+      "spillover_pct": -1.1,
+      "trade_ym": "202402",
+      "addr": "왕십리로6길 16-1"
+    },
+    {
+      "lat": 37.542819,
+      "lng": 127.053747,
+      "pplp": 21856.0,
+      "price_eok": 80.0,
+      "spillover_pct": 17.9,
+      "trade_ym": "202403",
+      "addr": "연무장길 38-2"
+    },
+    {
+      "lat": 37.5473,
+      "lng": 127.040312,
+      "pplp": 9268.0,
+      "price_eok": 31.4,
+      "spillover_pct": 29.2,
+      "trade_ym": "202403",
+      "addr": "서울숲2길 15"
+    },
+    {
+      "lat": 37.538991,
+      "lng": 127.061632,
+      "pplp": 8875.0,
+      "price_eok": 40.0,
+      "spillover_pct": -11.2,
+      "trade_ym": "202403",
+      "addr": "뚝섬로15길 28-1"
+    },
+    {
+      "lat": 37.53921,
+      "lng": 127.056465,
+      "pplp": 15376.0,
+      "price_eok": 40.0,
+      "spillover_pct": 8.9,
+      "trade_ym": "202403",
+      "addr": "성수이로8길 11"
+    },
+    {
+      "lat": 37.545124,
+      "lng": 127.048544,
+      "pplp": 28116.0,
+      "price_eok": 86.8,
+      "spillover_pct": 7.4,
+      "trade_ym": "202404",
+      "addr": "왕십리로6길 35"
+    },
+    {
+      "lat": 37.542009,
+      "lng": 127.048008,
+      "pplp": 6887.0,
+      "price_eok": 20.0,
+      "spillover_pct": -1.2,
+      "trade_ym": "202405",
+      "addr": "성수일로3길 5-8"
+    },
+    {
+      "lat": 37.542616,
+      "lng": 127.053077,
+      "pplp": 14808.0,
+      "price_eok": 185.0,
+      "spillover_pct": 20.5,
+      "trade_ym": "202407",
+      "addr": "성수이로7길 41"
+    },
+    {
+      "lat": 37.547755,
+      "lng": 127.065768,
+      "pplp": 8736.0,
+      "price_eok": 235.0,
+      "spillover_pct": -17.2,
+      "trade_ym": "202407",
+      "addr": "아차산로17길 63"
+    },
+    {
+      "lat": 37.543449,
+      "lng": 127.051504,
+      "pplp": 24901.0,
+      "price_eok": 250.0,
+      "spillover_pct": 29.2,
+      "trade_ym": "202407",
+      "addr": "연무장길 20"
+    },
+    {
+      "lat": 37.548921,
+      "lng": 127.048268,
+      "pplp": 11969.0,
+      "price_eok": 76.2,
+      "spillover_pct": -9.4,
+      "trade_ym": "202407",
+      "addr": "상원8길 1"
+    },
+    {
+      "lat": 37.543407,
+      "lng": 127.06404,
+      "pplp": 16374.0,
+      "price_eok": 95.0,
+      "spillover_pct": -16.3,
+      "trade_ym": "202408",
+      "addr": "아차산로17길 12-3"
+    },
+    {
+      "lat": 37.547717,
+      "lng": 127.043066,
+      "pplp": 17030.0,
+      "price_eok": 119.0,
+      "spillover_pct": -1.3,
+      "trade_ym": "202408",
+      "addr": "서울숲6길 13"
+    },
+    {
+      "lat": 37.548667,
+      "lng": 127.049167,
+      "pplp": 14302.0,
+      "price_eok": 48.5,
+      "spillover_pct": -10.9,
+      "trade_ym": "202408",
+      "addr": "상원6길 10"
+    },
+    {
+      "lat": 37.546844,
+      "lng": 127.041362,
+      "pplp": 19648.0,
+      "price_eok": 63.0,
+      "spillover_pct": 21.7,
+      "trade_ym": "202408",
+      "addr": "서울숲2길 24"
+    },
+    {
+      "lat": 37.536521,
+      "lng": 127.05759,
+      "pplp": 6991.0,
+      "price_eok": 70.0,
+      "spillover_pct": -7.4,
+      "trade_ym": "202408",
+      "addr": "성덕정길 128"
+    },
+    {
+      "lat": 37.538836,
+      "lng": 127.055628,
+      "pplp": 21325.0,
+      "price_eok": 812.2,
+      "spillover_pct": 0.9,
+      "trade_ym": "202409",
+      "addr": "뚝섬로 403"
+    },
+    {
+      "lat": 37.540908,
+      "lng": 127.059939,
+      "pplp": 21302.0,
+      "price_eok": 245.0,
+      "spillover_pct": 17.4,
+      "trade_ym": "202409",
+      "addr": "연무장길 98"
+    },
+    {
+      "lat": 37.547219,
+      "lng": 127.045237,
+      "pplp": 11145.0,
+      "price_eok": 59.0,
+      "spillover_pct": 1.0,
+      "trade_ym": "202410",
+      "addr": "왕십리로10길 5-9"
+    },
+    {
+      "lat": 37.543669,
+      "lng": 127.050912,
+      "pplp": 26069.0,
+      "price_eok": 213.0,
+      "spillover_pct": 28.7,
+      "trade_ym": "202411",
+      "addr": "연무장길 14-2"
+    },
+    {
+      "lat": 37.548882,
+      "lng": 127.048773,
+      "pplp": 15490.0,
+      "price_eok": 79.0,
+      "spillover_pct": -11.8,
+      "trade_ym": "202412",
+      "addr": "상원길 50-25"
+    },
+    {
+      "lat": 37.54088,
+      "lng": 127.060145,
+      "pplp": 24411.0,
+      "price_eok": 124.5,
+      "spillover_pct": 12.3,
+      "trade_ym": "202501",
+      "addr": "연무장길 100-1"
+    },
+    {
+      "lat": 37.537958,
+      "lng": 127.054018,
+      "pplp": 11019.0,
+      "price_eok": 23.0,
+      "spillover_pct": 15.9,
+      "trade_ym": "202502",
+      "addr": "성덕정길 95-13"
+    },
+    {
+      "lat": 37.549426,
+      "lng": 127.054768,
+      "pplp": 10248.0,
+      "price_eok": 74.0,
+      "spillover_pct": -5.8,
+      "trade_ym": "202502",
+      "addr": "광나루로4가길 11-8"
+    },
+    {
+      "lat": 37.538191,
+      "lng": 127.050126,
+      "pplp": 12015.0,
+      "price_eok": 52.7,
+      "spillover_pct": 5.2,
+      "trade_ym": "202503",
+      "addr": "성덕정길 59"
+    },
+    {
+      "lat": 37.543737,
+      "lng": 127.057215,
+      "pplp": 26405.0,
+      "price_eok": 535.0,
+      "spillover_pct": 9.3,
+      "trade_ym": "202503",
+      "addr": "성수이로20길 3"
+    },
+    {
+      "lat": 37.538991,
+      "lng": 127.050592,
+      "pplp": 9917.0,
+      "price_eok": 61.5,
+      "spillover_pct": 4.2,
+      "trade_ym": "202503",
+      "addr": "뚝섬로4길 17-1"
+    },
+    {
+      "lat": 37.53865,
+      "lng": 127.054429,
+      "pplp": 10626.0,
+      "price_eok": 18.0,
+      "spillover_pct": 13.2,
+      "trade_ym": "202503",
+      "addr": "성수이로 33-19"
+    },
+    {
+      "lat": 37.542084,
+      "lng": 127.054423,
+      "pplp": 10218.0,
+      "price_eok": 34.0,
+      "spillover_pct": 18.3,
+      "trade_ym": "202504",
+      "addr": "성수일로4가길 3"
+    },
+    {
+      "lat": 37.535724,
+      "lng": 127.059951,
+      "pplp": 8534.0,
+      "price_eok": 87.0,
+      "spillover_pct": -6.2,
+      "trade_ym": "202504",
+      "addr": "동일로 27"
+    },
+    {
+      "lat": 37.537911,
+      "lng": 127.051773,
+      "pplp": 9957.0,
+      "price_eok": 50.0,
+      "spillover_pct": 3.1,
+      "trade_ym": "202504",
+      "addr": "성덕정길 74-1"
+    },
+    {
+      "lat": 37.538294,
+      "lng": 127.049161,
+      "pplp": 11695.0,
+      "price_eok": 37.5,
+      "spillover_pct": 2.0,
+      "trade_ym": "202504",
+      "addr": "성덕정길 52"
+    },
+    {
+      "lat": 37.547199,
+      "lng": 127.044785,
+      "pplp": 16930.0,
+      "price_eok": 84.5,
+      "spillover_pct": -0.0,
+      "trade_ym": "202504",
+      "addr": "왕십리로 108"
+    },
+    {
+      "lat": 37.538392,
+      "lng": 127.053973,
+      "pplp": 11498.0,
+      "price_eok": 8.0,
+      "spillover_pct": 16.4,
+      "trade_ym": "202504",
+      "addr": "성덕정15길 12"
+    },
+    {
+      "lat": 37.542982,
+      "lng": 127.053226,
+      "pplp": 30253.0,
+      "price_eok": 110.0,
+      "spillover_pct": 18.1,
+      "trade_ym": "202504",
+      "addr": "성수이로7길 46"
+    },
+    {
+      "lat": 37.538046,
+      "lng": 127.054836,
+      "pplp": 10780.0,
+      "price_eok": 15.0,
+      "spillover_pct": 14.1,
+      "trade_ym": "202505",
+      "addr": "성수이로 36-11"
+    },
+    {
+      "lat": 37.535393,
+      "lng": 127.058155,
+      "pplp": 10995.0,
+      "price_eok": 30.0,
+      "spillover_pct": -9.1,
+      "trade_ym": "202506",
+      "addr": "둘레19길 10-1"
+    },
+    {
+      "lat": 37.544954,
+      "lng": 127.048903,
+      "pplp": 15760.0,
+      "price_eok": 20.5,
+      "spillover_pct": 22.2,
+      "trade_ym": "202507",
+      "addr": "상원1길 11"
+    },
+    {
+      "lat": 37.543314,
+      "lng": 127.054605,
+      "pplp": 26950.0,
+      "price_eok": 127.5,
+      "spillover_pct": 16.6,
+      "trade_ym": "202507",
+      "addr": "연무장7길 8"
+    },
+    {
+      "lat": 37.538349,
+      "lng": 127.056177,
+      "pplp": 7725.0,
+      "price_eok": 93.0,
+      "spillover_pct": 14.2,
+      "trade_ym": "202507",
+      "addr": "뚝섬로 410"
+    },
+    {
+      "lat": 37.55111,
+      "lng": 127.046433,
+      "pplp": 8658.0,
+      "price_eok": 33.0,
+      "spillover_pct": -8.2,
+      "trade_ym": "202507",
+      "addr": "왕십리로16길 23"
+    },
+    {
+      "lat": 37.542259,
+      "lng": 127.05407,
+      "pplp": 26077.0,
+      "price_eok": 86.8,
+      "spillover_pct": 7.4,
+      "trade_ym": "202507",
+      "addr": "성수일로4길 48"
+    },
+    {
+      "lat": 37.54628,
+      "lng": 127.057367,
+      "pplp": 17483.0,
+      "price_eok": 360.0,
+      "spillover_pct": -14.2,
+      "trade_ym": "202508",
+      "addr": "성수이로 127"
+    },
+    {
+      "lat": 37.540493,
+      "lng": 127.059292,
+      "pplp": 18940.0,
+      "price_eok": 110.0,
+      "spillover_pct": 9.5,
+      "trade_ym": "202508",
+      "addr": "성수이로16길 25"
+    },
+    {
+      "lat": 37.539207,
+      "lng": 127.056824,
+      "pplp": 16529.0,
+      "price_eok": 28.0,
+      "spillover_pct": 11.1,
+      "trade_ym": "202508",
+      "addr": "뚝섬로11길 11"
+    },
+    {
+      "lat": 37.547867,
+      "lng": 127.043243,
+      "pplp": 14888.0,
+      "price_eok": 186.0,
+      "spillover_pct": 4.6,
+      "trade_ym": "202509",
+      "addr": "서울숲길 52"
+    },
+    {
+      "lat": 37.547905,
+      "lng": 127.042976,
+      "pplp": 16248.0,
+      "price_eok": 260.0,
+      "spillover_pct": 2.5,
+      "trade_ym": "202509",
+      "addr": "서울숲길 50"
+    },
+    {
+      "lat": 37.547694,
+      "lng": 127.045124,
+      "pplp": 31926.0,
+      "price_eok": 1816.6,
+      "spillover_pct": -3.5,
+      "trade_ym": "202509",
+      "addr": "아차산로 6"
+    },
+    {
+      "lat": 37.542155,
+      "lng": 127.058001,
+      "pplp": 18643.0,
+      "price_eok": 280.0,
+      "spillover_pct": 4.1,
+      "trade_ym": "202509",
+      "addr": "연무장13길 5"
+    },
+    {
+      "lat": 37.54648,
+      "lng": 127.043466,
+      "pplp": 18045.0,
+      "price_eok": 119.0,
+      "spillover_pct": 7.0,
+      "trade_ym": "202509",
+      "addr": "서울숲2길 43"
+    },
+    {
+      "lat": 37.546236,
+      "lng": 127.061612,
+      "pplp": 11305.0,
+      "price_eok": 234.9,
+      "spillover_pct": -11.9,
+      "trade_ym": "202509",
+      "addr": "아차산로13길 33"
+    },
+    {
+      "lat": 37.543107,
+      "lng": 127.054636,
+      "pplp": 21026.0,
+      "price_eok": 90.0,
+      "spillover_pct": 19.4,
+      "trade_ym": "202510",
+      "addr": "연무장7가길 2"
+    },
+    {
+      "lat": 37.54715,
+      "lng": 127.044412,
+      "pplp": 16277.0,
+      "price_eok": 64.5,
+      "spillover_pct": 0.1,
+      "trade_ym": "202510",
+      "addr": "왕십리로 107"
+    },
+    {
+      "lat": 37.539281,
+      "lng": 127.061468,
+      "pplp": 7012.0,
+      "price_eok": 21.0,
+      "spillover_pct": -2.4,
+      "trade_ym": "202510",
+      "addr": "뚝섬로15길 27-10"
+    },
+    {
+      "lat": 37.546597,
+      "lng": 127.054862,
+      "pplp": 14579.0,
+      "price_eok": 75.5,
+      "spillover_pct": -15.7,
+      "trade_ym": "202510",
+      "addr": "아차산로7길 16"
+    },
+    {
+      "lat": 37.548502,
+      "lng": 127.052849,
+      "pplp": 15004.0,
+      "price_eok": 37.0,
+      "spillover_pct": -9.2,
+      "trade_ym": "202511",
+      "addr": "성수일로12길 16-1"
+    },
+    {
+      "lat": 37.546717,
+      "lng": 127.043739,
+      "pplp": 12987.0,
+      "price_eok": 38.5,
+      "spillover_pct": 11.4,
+      "trade_ym": "202511",
+      "addr": "서울숲4길 28-14"
+    },
+    {
+      "lat": 37.538932,
+      "lng": 127.053538,
+      "pplp": 11949.0,
+      "price_eok": 34.7,
+      "spillover_pct": 11.2,
+      "trade_ym": "202511",
+      "addr": "성덕정15길 11-19"
+    },
+    {
+      "lat": 37.544525,
+      "lng": 127.049535,
+      "pplp": 39355.0,
+      "price_eok": 220.0,
+      "spillover_pct": 13.8,
+      "trade_ym": "202511",
+      "addr": "성수일로 45"
+    },
+    {
+      "lat": 37.543517,
+      "lng": 127.05435,
+      "pplp": 31063.0,
+      "price_eok": 123.0,
+      "spillover_pct": 12.7,
+      "trade_ym": "202512",
+      "addr": "연무장5가길 16"
+    },
+    {
+      "lat": 37.538081,
+      "lng": 127.054351,
+      "pplp": 15194.0,
+      "price_eok": 11.9,
+      "spillover_pct": 20.2,
+      "trade_ym": "202512",
+      "addr": "성수이로 31"
+    },
+    {
+      "lat": 37.544183,
+      "lng": 127.054483,
+      "pplp": 33315.0,
+      "price_eok": 2548.2,
+      "spillover_pct": 18.0,
+      "trade_ym": "202512",
+      "addr": "연무장7길 13"
+    },
+    {
+      "lat": 37.548562,
+      "lng": 127.052793,
+      "pplp": 12543.0,
+      "price_eok": 31.0,
+      "spillover_pct": -4.3,
+      "trade_ym": "202512",
+      "addr": "성수일로12길 16"
+    },
+    {
+      "lat": 37.543133,
+      "lng": 127.053976,
+      "pplp": 17312.0,
+      "price_eok": 57.5,
+      "spillover_pct": 18.9,
+      "trade_ym": "202601",
+      "addr": "연무장길 41-9"
+    },
+    {
+      "lat": 37.54214,
+      "lng": 127.054731,
+      "pplp": 21376.0,
+      "price_eok": 71.0,
+      "spillover_pct": 6.0,
+      "trade_ym": "202602",
+      "addr": "성수이로7가길 19-24"
+    },
+    {
+      "lat": 37.538121,
+      "lng": 127.051408,
+      "pplp": 12198.0,
+      "price_eok": 100.0,
+      "spillover_pct": 2.0,
+      "trade_ym": "202602",
+      "addr": "성덕정길 71"
+    },
+    {
+      "lat": 37.535768,
+      "lng": 127.055493,
+      "pplp": 7784.0,
+      "price_eok": 150.0,
+      "spillover_pct": 2.0,
+      "trade_ym": "202602",
+      "addr": "둘레15길 11"
+    },
+    {
+      "lat": 37.539094,
+      "lng": 127.05436,
+      "pplp": 12046.0,
+      "price_eok": 17.5,
+      "spillover_pct": 12.5,
+      "trade_ym": "202603",
+      "addr": "뚝섬로 391"
+    },
+    {
+      "lat": 37.54294,
+      "lng": 127.054048,
+      "pplp": 21423.0,
+      "price_eok": 123.0,
+      "spillover_pct": 20.3,
+      "trade_ym": "202603",
+      "addr": "연무장길 43"
+    },
+    {
+      "lat": 37.544208,
+      "lng": 127.050467,
+      "pplp": 13574.0,
+      "price_eok": 39.5,
+      "spillover_pct": 36.8,
+      "trade_ym": "202603",
+      "addr": "연무장길 5-10"
+    },
+    {
+      "lat": 37.543683,
+      "lng": 127.064138,
+      "pplp": 10043.0,
+      "price_eok": 73.0,
+      "spillover_pct": -9.7,
+      "trade_ym": "202603",
+      "addr": "아차산로17길 16"
+    },
+    {
+      "lat": 37.549233,
+      "lng": 127.05615,
+      "pplp": 11893.0,
+      "price_eok": 108.0,
+      "spillover_pct": -16.5,
+      "trade_ym": "202604",
+      "addr": "광나루로 238"
+    },
+    {
+      "lat": 37.54284,
+      "lng": 127.049257,
+      "pplp": 20937.0,
+      "price_eok": 19.0,
+      "spillover_pct": 7.7,
+      "trade_ym": "202604",
+      "addr": "성수일로 26"
+    },
+    {
+      "lat": 37.547043,
+      "lng": 127.044349,
+      "pplp": 16913.0,
+      "price_eok": 22.0,
+      "spillover_pct": 1.1,
+      "trade_ym": "202604",
+      "addr": "왕십리로5길 12-1"
+    },
+    {
+      "lat": 37.538287,
+      "lng": 127.05435,
+      "pplp": 27048.0,
+      "price_eok": 27.0,
+      "spillover_pct": 9.0,
+      "trade_ym": "202604",
+      "addr": "성덕정15길 6-57"
+    },
+    {
+      "lat": 37.549504,
+      "lng": 127.05448,
+      "pplp": 13970.0,
+      "price_eok": 95.0,
+      "spillover_pct": -5.5,
+      "trade_ym": "202604",
+      "addr": "광나루로4가길 7"
+    },
+    {
+      "lat": 37.536332,
+      "lng": 127.059404,
+      "pplp": 10648.0,
+      "price_eok": 67.0,
+      "spillover_pct": -6.1,
+      "trade_ym": "202605",
+      "addr": "성덕정길 146"
+    },
+    {
+      "lat": 37.541605,
+      "lng": 127.044482,
+      "pplp": 14144.0,
+      "price_eok": 255.0,
+      "spillover_pct": -8.5,
+      "trade_ym": "202605",
+      "addr": "왕십리로 46"
+    },
+    {
+      "lat": 37.544249,
+      "lng": 127.050365,
+      "pplp": 16659.0,
+      "price_eok": 51.3,
+      "spillover_pct": 33.2,
+      "trade_ym": "202606",
+      "addr": "연무장길 5-9"
+    },
+    {
+      "lat": 37.547078,
+      "lng": 127.044332,
+      "pplp": 15760.0,
+      "price_eok": 20.5,
+      "spillover_pct": 2.5,
+      "trade_ym": "202606",
+      "addr": "왕십리로5길 12-2"
+    },
+    {
+      "lat": 37.548506,
+      "lng": 127.042958,
+      "pplp": 16362.0,
+      "price_eok": 49.0,
+      "spillover_pct": 2.6,
+      "trade_ym": "202606",
+      "addr": "서울숲7길 9"
+    },
+    {
+      "lat": 37.547425,
+      "lng": 127.044983,
+      "pplp": 14590.0,
+      "price_eok": 71.5,
+      "spillover_pct": 0.4,
+      "trade_ym": "202606",
+      "addr": "왕십리로10길 1-14"
+    },
+    {
+      "lat": 37.542307,
+      "lng": 127.058068,
+      "pplp": 19226.0,
+      "price_eok": 385.0,
+      "spillover_pct": -2.7,
+      "trade_ym": "202606",
+      "addr": "연무장13길 7"
+    },
+    {
+      "lat": 37.547704,
+      "lng": 127.039981,
+      "pplp": 13977.0,
+      "price_eok": 57.5,
+      "spillover_pct": 15.0,
+      "trade_ym": "202606",
+      "addr": "서울숲2길 11-13"
+    },
+    {
+      "lat": 37.54616,
+      "lng": 127.043467,
+      "pplp": 15889.0,
+      "price_eok": 74.5,
+      "spillover_pct": 12.0,
+      "trade_ym": "202606",
+      "addr": "서울숲2길 46-10"
+    },
+    {
+      "lat": 37.54355,
+      "lng": 127.063802,
+      "pplp": 11275.0,
+      "price_eok": 49.9,
+      "spillover_pct": -9.5,
+      "trade_ym": "202606",
+      "addr": "아차산로17길 11-1"
+    },
+    {
+      "lat": 37.544733,
+      "lng": 127.04948,
+      "pplp": 16626.0,
+      "price_eok": 343.5,
+      "spillover_pct": 28.7,
+      "trade_ym": "202607",
+      "addr": "성수일로 47"
+    },
+    {
+      "lat": 37.538257,
+      "lng": 127.050055,
+      "pplp": 15026.0,
+      "price_eok": 105.0,
+      "spillover_pct": 2.3,
+      "trade_ym": "202607",
+      "addr": "성덕정길 57-1"
+    },
+    {
+      "lat": 37.541917,
+      "lng": 127.053998,
+      "pplp": 26734.0,
+      "price_eok": 208.0,
+      "spillover_pct": 14.0,
+      "trade_ym": "202607",
+      "addr": "성수이로7길 30"
+    },
+    {
+      "lat": 37.544074,
+      "lng": 127.050259,
+      "pplp": 54852.0,
+      "price_eok": 187.0,
+      "spillover_pct": 13.7,
+      "trade_ym": "202607",
+      "addr": "연무장길 5"
+    },
+    {
+      "lat": 37.541487,
+      "lng": 127.048295,
+      "pplp": 15949.0,
+      "price_eok": 165.0,
+      "spillover_pct": -5.0,
+      "trade_ym": "202607",
+      "addr": "성수일로 9"
+    },
+    {
+      "lat": 37.538573,
+      "lng": 127.055373,
+      "pplp": 9585.0,
+      "price_eok": 127.0,
+      "spillover_pct": 12.8,
+      "trade_ym": "202607",
+      "addr": "뚝섬로 404"
+    },
+    {
+      "lat": 37.547259,
+      "lng": 127.040592,
+      "pplp": 21077.0,
+      "price_eok": 95.0,
+      "spillover_pct": 10.4,
+      "trade_ym": "202607",
+      "addr": "서울숲2길 17"
+    },
+    {
+      "lat": 37.540031,
+      "lng": 127.062273,
+      "pplp": 13300.0,
+      "price_eok": 34.6,
+      "spillover_pct": -17.2,
+      "trade_ym": "202608",
+      "addr": "동일로 75-14"
+    },
+    {
+      "lat": 37.541968,
+      "lng": 127.047804,
+      "pplp": 13381.0,
+      "price_eok": 25.5,
+      "spillover_pct": -11.6,
+      "trade_ym": "202608",
+      "addr": "뚝섬로1가길 27"
+    },
+    {
+      "lat": 37.546962,
+      "lng": 127.040934,
+      "pplp": 20989.0,
+      "price_eok": 80.0,
+      "spillover_pct": 24.7,
+      "trade_ym": "202608",
+      "addr": "서울숲2길 20-1"
+    },
+    {
+      "lat": 37.543252,
+      "lng": 127.054195,
+      "pplp": 19419.0,
+      "price_eok": 64.5,
+      "spillover_pct": 20.7,
+      "trade_ym": "202608",
+      "addr": "연무장길 41-18"
+    },
+    {
+      "lat": 37.54655,
+      "lng": 127.043652,
+      "pplp": 16002.0,
+      "price_eok": 45.5,
+      "spillover_pct": 10.3,
+      "trade_ym": "202609",
+      "addr": "서울숲4길 28-24"
+    },
+    {
+      "lat": 37.548924,
+      "lng": 127.055521,
+      "pplp": 7554.0,
+      "price_eok": 25.0,
+      "spillover_pct": -6.7,
+      "trade_ym": "202609",
+      "addr": "아차산로7길 43-7"
+    },
+    {
+      "lat": 37.54184,
+      "lng": 127.048442,
+      "pplp": 18129.0,
+      "price_eok": 51.0,
+      "spillover_pct": -4.9,
+      "trade_ym": "202609",
+      "addr": "성수일로 13"
+    },
+    {
+      "lat": 37.546227,
+      "lng": 127.05469,
+      "pplp": 13370.0,
+      "price_eok": 73.0,
+      "spillover_pct": -4.7,
+      "trade_ym": "202609",
+      "addr": "아차산로7가길 1"
+    },
+    {
+      "lat": 37.544295,
+      "lng": 127.053053,
+      "pplp": 28042.0,
+      "price_eok": 355.0,
+      "spillover_pct": 21.0,
+      "trade_ym": "202611",
+      "addr": "연무장5길 14"
+    },
+    {
+      "lat": 37.549374,
+      "lng": 127.054343,
+      "pplp": 16041.0,
+      "price_eok": 85.5,
+      "spillover_pct": -6.9,
+      "trade_ym": "202612",
+      "addr": "광나루로4가길 8"
+    }
+  ]
+}

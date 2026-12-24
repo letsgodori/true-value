@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>True Value — Spatial AVM · Agentic AI 상업용 부동산 감정평가</title>
+
+  <!-- Noto Sans KR Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js 4.4.1 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- html2pdf.js 0.10.1 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Vector Map Background */
+    .vector-map-bg {
+      background-color: #eef2f6 !important;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Custom Map Markers */
+    .tv-pin-anchor {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .tv-pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.45);
+      position: relative;
+      z-index: 3;
+      transition: transform 0.15s ease;
+    }
+
+    .tv-pin-anchor:hover .tv-pin-dot {
+      transform: scale(1.18);
+    }
+
+    .tv-pin-pulse {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      animation: tv-pulse 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .tv-pin-badge {
+      position: absolute;
+      white-space: nowrap;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 4;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tv-pin-badge-selected {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.38);
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+    }
+
+    .tv-pin-badge-unselected {
+      background: rgba(255, 255, 255, 0.94);
+      color: #1e293b;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      backdrop-filter: blur(4px);
+    }
+
+    .tv-pin-anchor:hover .tv-pin-badge-unselected {
+      background: #ffffff;
+      border-color: #0f172a;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Directional Label Offsets (prevent overlap at zoom 15) */
+    .tv-pos-top {
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .tv-pos-bottom {
+      top: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .tv-pos-top-left {
+      bottom: calc(100% + 4px);
+      right: calc(100% - 4px);
+    }
+    .tv-pos-top-right {
+      bottom: calc(100% + 4px);
+      left: calc(100% - 4px);
+    }
+    .tv-pos-bottom-left {
+      top: calc(100% + 4px);
+      right: calc(100% - 4px);
+    }
+    .tv-pos-bottom-right {
+      top: calc(100% + 4px);
+      left: calc(100% - 4px);
+    }
+
+    @keyframes tv-pulse {
+      0% { transform: scale(0.7); opacity: 0.85; }
+      80%, 100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    .tv-subway-badge {
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.28);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tv-comp-dot {
+      width: 11px;
+      height: 11px;
+      background: #1e293b;
+      border: 2px solid #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .tv-vector-road-label {
+      background: rgba(255, 255, 255, 0.88);
+      color: #475569;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .tv-vector-zone-label {
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.9);
+      opacity: 0.85;
+    }
+
+    /* A4 1-Page Executive PDF Report Sheet */
+    #pdf-report-sheet {
+      width: 794px;
+      min-width: 794px;
+      min-height: 1122px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 32px 36px 28px 36px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      #pdfModal {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        padding: 0 !important;
+        inset: auto !important;
+      }
+      #pdfModalShell {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #pdfPreviewScroll {
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        display: block !important;
+      }
+      #pdf-report-sheet {
+        width: 210mm !important;
+        min-width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        page-break-after: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen flex flex-col lg:overflow-hidden">
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="no-print bg-[#0f172a] text-white border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+    <!-- Left Brand -->
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-blue-600 flex items-center justify-center shadow-lg shrink-0 ring-1 ring-white/20">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 20V8l6-4 6 4v12M9.5 13.5l2 2 3.5-4" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white whitespace-nowrap">True Value</h1>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            SEM 공간회귀 (n=107, R²=0.914)
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block whitespace-nowrap">Spatial AVM · Agentic AI 상업용 부동산 감정평가</p>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- Status Filter Pills -->
+      <div class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 shrink-0" id="filterPills">
+        <button data-filter="ALL" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm tabular-nums whitespace-nowrap shrink-0">
+          전체 <span class="opacity-70 ml-0.5">10</span>
+        </button>
+        <button data-filter="UNDERVALUED" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white flex items-center gap-1 tabular-nums whitespace-nowrap shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span> 저평가 <span class="opacity-70">4</span>
+        </button>
+        <button data-filter="FAIR" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white flex items-center gap-1 tabular-nums whitespace-nowrap shrink-0">
+          <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span> 적정가 <span class="opacity-70">3</span>
+        </button>
+        <button data-filter="OVERVALUED" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white flex items-center gap-1 tabular-nums whitespace-nowrap shrink-0">
+          <span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span> 고평가 <span class="opacity-70">3</span>
+        </button>
+      </div>
+
+      <!-- Spillover Layer Toggle -->
+      <label class="flex items-center gap-2 cursor-pointer select-none bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-700/80 hover:border-slate-600 transition shrink-0">
+        <input type="checkbox" id="spilloverToggle" class="sr-only peer" checked />
+        <div class="w-8 h-4 bg-slate-600 peer-checked:bg-emerald-500 rounded-full relative transition-colors shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
+        <span class="text-[11px] font-medium text-slate-200 whitespace-nowrap">공간 파급효과 레이어</span>
+      </label>
+
+      <!-- Model Verification Modal Button -->
+      <button id="openModelModalBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+        <svg class="w-3.5 h-3.5 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        모형 통계 검증 (OLS vs SEM)
+      </button>
+
+      <!-- 1p PDF Quick Button -->
+      <button id="headerPdfBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M6 20h12a2 2 0 002-2V8.828a2 2 0 00-.586-1.414l-4.828-4.828A2 2 0 0013.172 2H6a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        1p PDF 보고서
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 2-COLUMN WORKSPACE ==================== -->
+  <main class="no-print flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
+
+    <!-- LEFT: INTERACTIVE LEAFLET MAP + DEDICATED QUICK-SELECT BAR (55%) -->
+    <section class="w-full lg:w-[55%] h-[520px] lg:h-[calc(100vh-64px)] flex flex-col bg-slate-100 border-b lg:border-b-0 lg:border-r border-slate-200 shrink-0">
+      <!-- Map Viewport Wrapper -->
+      <div id="map-wrapper" class="relative flex-1 min-h-[420px] overflow-hidden">
+        <div id="map" class="relative w-full h-full overflow-hidden z-10"></div>
+
+        <!-- Top-Right Floating Map Switcher (STRICT z-index 1000 & no-wrap) -->
+        <div style="position:absolute; top:12px; right:12px; z-index:1000;" class="flex flex-col items-end gap-1.5 pointer-events-auto">
+          <div style="display:inline-flex; flex-wrap:nowrap; align-items:center; gap:4px; width:max-content;" class="bg-white/95 backdrop-blur-sm p-1 rounded-xl shadow-md border border-slate-200 text-[11px] font-semibold">
+            <button id="modeHotBtn" class="px-2.5 py-1 rounded-lg bg-[#0f172a] text-white transition whitespace-nowrap shrink-0">일반 지도</button>
+            <button id="modeVectorBtn" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 transition whitespace-nowrap shrink-0">분석 도면</button>
+            <button id="modeSatBtn" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 transition whitespace-nowrap shrink-0">위성 지도</button>
+          </div>
+          <div id="mapFallbackToast" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold shadow-sm whitespace-nowrap">
+            외부 타일 지연 → 내장 분석 도면으로 자동 전환됨
+          </div>
+        </div>
+
+        <!-- Bottom-Left Legend Card (STRICT z-index 1000) -->
+        <div style="z-index:1000;" class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm rounded-xl shadow-md border border-slate-200 px-3 py-2 text-[11px] space-y-1 pointer-events-auto">
+          <div class="font-bold text-slate-800 mb-0.5">True Value 감정 판정</div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white shadow-sm shrink-0"></span>
+            <span class="text-slate-600 whitespace-nowrap">저평가 <span class="text-slate-400">(≤ -10%)</span></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 border border-white shadow-sm shrink-0"></span>
+            <span class="text-slate-600 whitespace-nowrap">적정가 <span class="text-slate-400">(-10% ~ +10%)</span></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 border border-white shadow-sm shrink-0"></span>
+            <span class="text-slate-600 whitespace-nowrap">고평가 <span class="text-slate-400">(≥ +10%)</span></span>
+          </div>
+          <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-white shadow-sm shrink-0"></span>
+            <span class="text-slate-600 whitespace-nowrap">인근 비교사례 (5건)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-0.5 shrink-0">
+              <span class="w-2 h-2 rounded-full bg-orange-500/80"></span>
+              <span class="w-2 h-2 rounded-full bg-sky-500/80"></span>
+            </span>
+            <span class="text-slate-500 text-[10px] whitespace-nowrap">공간 파급효과 (+ / -)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Bottom Horizontal 10-Building Quick-Select Bar (OUTSIDE Map Canvas) -->
+      <div id="quickSelectStrip" class="bg-white border-t border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto flex-nowrap no-scrollbar shrink-0">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- RIGHT: ANALYSIS PANEL (45%) -->
+    <aside class="w-full lg:w-[45%] lg:h-[calc(100vh-64px)] lg:overflow-y-auto bg-slate-50 flex flex-col">
+
+      <!-- 1. Building Header & 4 KPI Cards -->
+      <div class="bg-white border-b border-slate-200 p-4 sm:p-5 shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span id="bldgSubdistrict" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200">-</span>
+              <span id="bldgDong" class="text-xs text-slate-400 font-medium">-</span>
+            </div>
+            <h2 id="bldgName" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">-</h2>
+            <p id="bldgAddress" class="text-xs sm:text-sm text-slate-500 mt-0.5">-</p>
+            <p id="bldgJibun" class="text-[11px] text-slate-400">-</p>
+          </div>
+          <div id="bldgStatusBadge" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 shadow-sm tabular-nums">
+            -
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 tabular-nums">
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+            <div class="text-[10px] text-slate-500 font-semibold flex items-center justify-between">
+              <span>최근 실거래가</span>
+              <span id="kpiTradeYm" class="text-[9px] text-slate-400">-</span>
+            </div>
+            <div id="kpiActualPrice" class="text-base font-extrabold text-slate-900 mt-1">-</div>
+            <div id="kpiActualPplp" class="text-[10px] text-slate-500 mt-0.5">-</div>
+          </div>
+
+          <div class="bg-blue-50/70 rounded-xl p-2.5 border border-blue-200/80">
+            <div class="text-[10px] text-blue-700 font-semibold flex items-center justify-between">
+              <span>SEM 적정가</span>
+              <span class="text-[9px] text-blue-500">거래시점</span>
+            </div>
+            <div id="kpiSemTradePrice" class="text-base font-extrabold text-blue-950 mt-1">-</div>
+            <div id="kpiGapText" class="text-[10px] font-bold mt-0.5">-</div>
+          </div>
+
+          <div class="bg-emerald-50/70 rounded-xl p-2.5 border border-emerald-200/80">
+            <div class="text-[10px] text-emerald-800 font-semibold flex items-center justify-between">
+              <span>현재 적정가</span>
+              <span class="text-[9px] text-emerald-600">2026.12</span>
+            </div>
+            <div id="kpiSemNowPrice" class="text-base font-extrabold text-emerald-950 mt-1">-</div>
+            <div id="kpiSemNowPplp" class="text-[10px] text-emerald-700 mt-0.5">-</div>
+          </div>
+
+          <div id="kpiSpilloverCard" class="bg-amber-50/70 rounded-xl p-2.5 border border-amber-200/80">
+            <div class="text-[10px] text-amber-800 font-semibold flex items-center justify-between">
+              <span>공간 파급효과</span>
+              <span class="text-[9px] text-amber-600">λWu</span>
+            </div>
+            <div id="kpiSpilloverVal" class="text-base font-extrabold text-amber-950 mt-1">-</div>
+            <div id="kpiSpilloverPct" class="text-[10px] font-bold text-amber-700 mt-0.5">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrollable Cards -->
+      <div class="p-4 sm:p-5 space-y-4">
+
+        <!-- 2. Agentic AI Appraisal Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-gradient-to-r from-[#0f172a] via-slate-900 to-indigo-950 px-4 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">True Value Agentic AI · 4-Step Tool Calling</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold mt-0.5">에이전틱 AI 실시간 감정평가 의견서</h3>
+            </div>
+            <button id="runAgentBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-md transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>True Value AI 감정평가 실행</span>
+            </button>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <!-- 4-Step Trace -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div id="step-1" class="rounded-xl p-2.5 border border-slate-200 bg-slate-50 text-[11px] transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-slate-500">STEP 1</span>
+                  <span id="step-1-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">대기</span>
+                </div>
+                <div class="font-mono font-bold text-slate-800 truncate">get_spatial_valuation</div>
+                <div id="step-1-sub" class="text-[10px] text-slate-500 mt-0.5 truncate">SEM 적정가·파급효과</div>
+              </div>
+              <div id="step-2" class="rounded-xl p-2.5 border border-slate-200 bg-slate-50 text-[11px] transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-slate-500">STEP 2</span>
+                  <span id="step-2-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">대기</span>
+                </div>
+                <div class="font-mono font-bold text-slate-800 truncate">get_nearby_comparables</div>
+                <div id="step-2-sub" class="text-[10px] text-slate-500 mt-0.5 truncate">인근 비교거래 5건</div>
+              </div>
+              <div id="step-3" class="rounded-xl p-2.5 border border-slate-200 bg-slate-50 text-[11px] transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-slate-500">STEP 3</span>
+                  <span id="step-3-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">대기</span>
+                </div>
+                <div class="font-mono font-bold text-slate-800 truncate">get_district_insight</div>
+                <div id="step-3-sub" class="text-[10px] text-slate-500 mt-0.5 truncate">세부 상권·리스크</div>
+              </div>
+              <div id="step-4" class="rounded-xl p-2.5 border border-slate-200 bg-slate-50 text-[11px] transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-slate-500">STEP 4</span>
+                  <span id="step-4-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">대기</span>
+                </div>
+                <div class="font-mono font-bold text-slate-800 truncate">generate_appraisal_opinion</div>
+                <div id="step-4-sub" class="text-[10px] text-slate-500 mt-0.5 truncate">최종 감정평가 의견서</div>
+              </div>
+            </div>
+
+            <!-- AI Opinion Output -->
+            <div id="aiOpinionBox" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-700 leading-relaxed">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Collapsible Tool-Calling JSON Drawer -->
+            <details class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <summary class="px-3.5 py-2 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-50 flex items-center justify-between select-none">
+                <span>Tool-Calling JSON 페이로드 보기</span>
+                <span class="text-[10px] font-mono text-slate-400">3 Tools Payload</span>
+              </summary>
+              <div id="toolLogsContainer" class="p-3 bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto space-y-3 max-h-60 overflow-y-auto">
+                <!-- Populated by JS -->
+              </div>
+            </details>
+
+            <!-- CTA: 1p PDF Report -->
+            <button id="openPdfReportBtn" class="w-full py-2.5 px-4 rounded-xl bg-[#0f172a] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2 border border-slate-700">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>1p PDF 요약 분석 보고서 생성</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Chart 1: OLS vs SEM Value Decomposition -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="mb-2">
+            <h3 class="text-sm font-bold text-slate-900">일반회귀(OLS) vs 공간회귀(SEM) 가치 분해 비교</h3>
+            <p class="text-[11px] text-slate-500">실거래가 · OLS · SEM 기초가치(Xβ) + 공간 파급효과(λWu) · 2026.12 보정 적정가 (단위: 억원)</p>
+          </div>
+          <div id="spilloverCallout" class="mb-3 p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 tabular-nums">
+            <!-- Populated by JS -->
+          </div>
+          <div class="h-48 w-full relative">
+            <canvas id="decompChart"></canvas>
+          </div>
+        </section>
+
+        <!-- 4. Chart 2: Factor Contributions -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="mb-2">
+            <h3 class="text-sm font-bold text-slate-900">가격 결정 요인별 기여도 (%)</h3>
+            <p class="text-[11px] text-slate-500">성수동 전체 평균 대비 각 물리적·입지·공간 변수의 프리미엄/할인 기여율</p>
+          </div>
+          <div class="h-52 w-full relative">
+            <canvas id="factorChart"></canvas>
+          </div>
+        </section>
+
+        <!-- 5. Building Physical & Location Specs (3x3 Grid) -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">건축물 물리적·입지 스펙</h3>
+          <div id="specGrid" class="grid grid-cols-3 gap-2 text-xs tabular-nums">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- 6. Nearby 5 Comparables Table -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="mb-2.5">
+            <h3 class="text-sm font-bold text-slate-900">인근 비교 거래 사례 (최근접 5건)</h3>
+            <p class="text-[11px] text-slate-500">행을 클릭하면 지도에서 해당 비교 건물 위치로 이동하여 하이라이트합니다</p>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left tabular-nums">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-2.5 py-2 font-semibold">건물/주소</th>
+                  <th class="px-2 py-2 font-semibold text-right">거리</th>
+                  <th class="px-2 py-2 font-semibold text-right">거래월</th>
+                  <th class="px-2 py-2 font-semibold text-right">실거래가</th>
+                  <th class="px-2.5 py-2 font-semibold text-right">평당가</th>
+                </tr>
+              </thead>
+              <tbody id="comparablesTableBody" class="divide-y divide-slate-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== MODAL 1: 모형 통계 검증 (OLS vs SAR vs SEM) ==================== -->
+  <div id="modelModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-[#0f172a] text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold">True Value 공간회귀모형 실증 검증 (OLS vs SAR vs SEM)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">표본 n=107 (2024.01~2026.12) · 공간가중행렬: 역거리 가중 8-최근접 이웃 (KNN=8)</p>
+        </div>
+        <button id="closeModelModalBtn" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 tabular-nums">
+        <div>
+          <h4 class="text-sm font-bold text-slate-900 mb-2">1. 모형 적합도 및 잔차 공간자기상관 해소 비교</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-3.5 py-2.5 font-semibold">평가 지표</th>
+                  <th class="px-3.5 py-2.5 font-semibold text-right">일반 다중회귀 (OLS)</th>
+                  <th class="px-3.5 py-2.5 font-semibold text-right">공간시차모형 (SAR)</th>
+                  <th class="px-3.5 py-2.5 font-bold text-right bg-emerald-50 text-emerald-900">공간오차모형 (SEM · 채택)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="px-3.5 py-2.5 font-medium text-slate-700">공간 파라미터 (ρ / λ)</td>
+                  <td class="px-3.5 py-2.5 text-right text-slate-400">-</td>
+                  <td class="px-3.5 py-2.5 text-right">ρ = 0.4259 (p=0.0001)</td>
+                  <td class="px-3.5 py-2.5 text-right font-bold bg-emerald-50/50 text-emerald-800">λ = 0.5724 (p&lt;0.0001)</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2.5 font-medium text-slate-700">잔차 Moran's I</td>
+                  <td class="px-3.5 py-2.5 text-right text-rose-600 font-semibold">0.2792 (p=0.0005)</td>
+                  <td class="px-3.5 py-2.5 text-right">0.0663 (p=0.2514)</td>
+                  <td class="px-3.5 py-2.5 text-right font-bold bg-emerald-50/50 text-emerald-800">0.0046 (p=0.9390)</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2.5 font-medium text-slate-700">AIC (낮을수록 우수)</td>
+                  <td class="px-3.5 py-2.5 text-right">87.90</td>
+                  <td class="px-3.5 py-2.5 text-right">78.16</td>
+                  <td class="px-3.5 py-2.5 text-right font-bold bg-emerald-50/50 text-emerald-800">69.43</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2.5 font-medium text-slate-700">총 매매가 설명력 (ln R²)</td>
+                  <td class="px-3.5 py-2.5 text-right">0.8865</td>
+                  <td class="px-3.5 py-2.5 text-right">0.9027</td>
+                  <td class="px-3.5 py-2.5 text-right font-bold bg-emerald-50/50 text-emerald-800">0.9141</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2.5 font-medium text-slate-700">오차율 중앙값 (MedAPE)</td>
+                  <td class="px-3.5 py-2.5 text-right">20.9%</td>
+                  <td class="px-3.5 py-2.5 text-right">20.1%</td>
+                  <td class="px-3.5 py-2.5 text-right font-bold bg-emerald-50/50 text-emerald-800">15.7%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-[11px] text-slate-700 mt-2.5 bg-amber-50/70 p-3 rounded-xl border border-amber-200/80 leading-relaxed">
+            <strong>성수동 도메인 실증 인사이트:</strong> 일반 OLS 잔차에서 유의한 공간자기상관(Moran's I=0.2792, p=0.0005)이 검출되었으나, SEM(λ=0.5724) 도입 후 잔차 자기상관이 0.0046(p=0.9390)으로 완전히 해소되었습니다. 특히 <strong>건축연령 변수(β=-0.0012, p=0.6767)가 통계적으로 무의미</strong>하게 나타났는데, 이는 성수동 특유의 <strong>적벽돌·공장 구축 리모델링 수요와 높은 토지 가치 비중</strong> 때문에 노후화에 따른 감가가 거의 발생하지 않는 시장 특성을 정량적으로 입증합니다.
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-slate-900 mb-2">2. SEM 공간오차모형 회귀계수 추정 결과 (종속변수: ln 토지 평당가)</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-3.5 py-2 font-semibold">설명변수</th>
+                  <th class="px-3.5 py-2 font-semibold text-right">추정계수 (β)</th>
+                  <th class="px-3.5 py-2 font-semibold text-right">표준오차 (SE)</th>
+                  <th class="px-3.5 py-2 font-semibold text-right">p-value</th>
+                </tr>
+              </thead>
+              <tbody id="semCoefTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: A4 1-PAGE PDF SUMMARY REPORT ==================== -->
+  <div id="pdfModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-3 sm:p-5">
+    <div id="pdfModalShell" class="bg-slate-100 rounded-2xl shadow-2xl border border-slate-300 w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden">
+
+      <!-- Toolbar (Hidden in Print) -->
+      <div class="no-print px-4 py-3 bg-[#0f172a] text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">A4 1-Page Brief</span>
+          <h3 class="text-sm sm:text-base font-bold">True Value 1p 요약 분석 보고서 미리보기</h3>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="downloadPdfBtn" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span id="downloadPdfBtnText">PDF 파일 바로 다운로드</span>
+          </button>
+          <button id="printPdfBtn" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>인쇄 / PDF 저장 (고해상도)</span>
+          </button>
+          <button id="closePdfModalBtn" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Notice Banner -->
+      <div id="pdfStatusBanner" class="no-print hidden px-4 py-2 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs font-medium flex items-center justify-between">
+        <span id="pdfStatusText"></span>
+        <button id="closePdfBannerBtn" class="text-amber-700 font-bold ml-3">닫기</button>
+      </div>
+
+      <!-- A4 Sheet Preview -->
+      <div id="pdfPreviewScroll" class="flex-1 overflow-auto p-4 sm:p-6 flex justify-center bg-slate-200/80">
+        <div id="pdf-report-sheet" class="shadow-2xl border border-slate-300 tabular-nums">
+          <!-- Populated dynamically by renderA4Report() -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      // Safe DOM helper
+      const $ = (id) => document.getElementById(id);
+
+      // =========================================================================
+      // 1. EMBEDDED 100% REAL SEONGSU-DONG DATASET (EXACT FROM buildings.json)
+      // =========================================================================
+      const APP_DATA = {"metadata":{"region":"서울특별시 성동구 성수동(1가·2가)","data_period":"2024.01 ~ 2026.12","sample_size":107,"valuation_base_ym":"202612","selected_model":"SEM (Spatial Error Model, ML)","spatial_weight_matrix":"Row-standardized Inverse-Distance 8-Nearest Neighbors (KNN=8)"},"model_comparison":{"ols":{"aic":87.9,"log_lik":-34.95,"morans_i_resid":0.2792,"morans_i_p":0.0005,"total_price_log_r2":0.8865,"mape_pct":28.6,"medape_pct":20.9},"sar":{"rho":0.4259,"rho_p":0.0001,"aic":78.16,"log_lik":-29.08,"morans_i_resid":0.0663,"morans_i_p":0.2514,"total_price_log_r2":0.9027,"mape_pct":25.8,"medape_pct":20.1},"sem":{"lambda":0.5724,"lambda_se":0.0921,"lambda_p":0.0,"aic":69.43,"log_lik":-24.71,"morans_i_resid":0.0046,"morans_i_p":0.939,"total_price_log_r2":0.9141,"mape_pct":24.0,"medape_pct":15.7,"coefficients":[{"variable":"const","label":"절편","coef":10.6924,"se":0.774,"p_value":0.0},{"variable":"time_idx","label":"거래시점 추세(월)","coef":0.0088,"se":0.0029,"p_value":0.0025},{"variable":"log_actual_far","label":"실제 용적률(로그)","coef":0.0759,"se":0.0769,"p_value":0.3236},{"variable":"bldg_age","label":"건축연령(년)","coef":-0.0012,"se":0.0029,"p_value":0.6767},{"variable":"log_dist_subway","label":"지하철역 거리(로그)","coef":-0.2521,"se":0.1182,"p_value":0.0329},{"variable":"is_wide_road","label":"8m 이상 도로 접면","coef":0.1756,"se":0.0691,"p_value":0.011},{"variable":"is_semi_ind","label":"준공업·준주거 지역","coef":0.1378,"se":0.0881,"p_value":0.1178},{"variable":"has_elevator","label":"승강기 보유","coef":0.2053,"se":0.1154,"p_value":0.0751}]}},"district_insights":{"연무장길 핵심 상권":{"summary":"성수동 팝업스토어·플래그십 스토어 중심축. 2024~2026년 기준 토지 평당가 최고가 형성 구간으로, 강력한 양(+)의 공간 파급효과(+15% ~ +33%)가 관측됨.","avg_pplp_manwon":24182.0,"key_drivers":["글로벌 패션·뷰티 팝업 수요 집중","적벽돌 구축 리모델링 선호로 건축연령 감가 미미","성수역 3·4번 출구 유동인구 직결"],"risks":["단기 급등에 따른 임대료 부담 및 수익률(Cap Rate) 압축","이면 골목과 메인 동선 간 미세 입지 격차 확대"]},"서울숲·아뜰리에길 상권":{"summary":"서울숲 공원 인접 카페·편집숍·F&B 밀집 구역. 소형 통건물(꼬마빌딩) 거래가 활발하며, 뚝섬역·서울숲역 더블 역세권 수혜.","avg_pplp_manwon":15616.0,"key_drivers":["주말·평일 꾸준한 공원 및 F&B 방문객","소규모 대지(30~50평) 신축·리모델링 밸류애드 수요"],"risks":["주거지역(제2·3종일반주거) 비율이 높아 용적률 확장 한계"]},"성수역·아차산로 오피스 상권":{"summary":"아차산로·성수이로 중심의 중대형 신축 오피스 및 IT·패션 사옥 밀집지. 준공업지역 용적률 혜택으로 대형 프라임 자산 거래 집중.","avg_pplp_manwon":16657.0,"key_drivers":["IT·콘텐츠·패션 기업 본사 이전 수요","준공업지역 높은 개발 밀도 및 대로변 가시성"],"risks":["신규 오피스 공급 확대에 따른 공실 및 임차인 유치 경쟁"]},"뚝섬역·성수일로 상권":{"summary":"성수동1가 핵심 업무·상업 혼재 구역. 뚝섬역 역세권 접근성과 서울숲·연무장길 연결 동선으로 코너 입지 프리미엄이 크게 반영됨.","avg_pplp_manwon":17929.0,"key_drivers":["뚝섬역 도보 5분 내 초역세권 오피스·근생 수요","연무장길 상권의 서측 확장 수혜"],"risks":["블록별 상권 활성화 편차 존재"]}},"demo_buildings":[{"id":"seongsu_01","name":"팔레트성수","subdistrict":"서울숲·아뜰리에길 상권","dong":"성수동1가","road_address":"서울 성동구 서울숲7길 9","jibun_address":"서울특별시 성동구 성수동1가 685-291","lat":37.548506,"lng":127.042958,"specs":{"land_area_m2":99.0,"land_area_pyeong":29.9,"building_area_m2":329.8,"actual_far_pct":333.1,"built_year":2024,"floors_above":7,"floors_below":1,"zoning":"준주거","main_use":"제2종근린생활","road_condition":"8m미만","elevator_cnt":1,"parking_cnt":2,"nearest_station":"뚝섬역","dist_subway_m":416.0},"transaction":{"trade_ym":"202606","trade_day":11,"trade_type":"중개거래","actual_price_eok":49.0,"actual_pplp_manwon":16362.0},"valuation":{"status_code":"UNDERVALUED","status_label":"저평가","status_color":"#10b981","gap_pct":-20.3,"ols_fair_price_eok":58.4,"sem_intrinsic_price_eok":59.9,"sem_spatial_spillover_eok":1.6,"sem_spatial_spillover_pct":2.6,"sem_fair_price_at_trade_eok":61.5,"sem_fair_pplp_at_trade_manwon":20530.0,"sem_fair_price_202612_eok":64.8,"sem_fair_pplp_202612_manwon":21644.0},"factor_contributions":[{"factor":"has_elevator","label":"승강기 보유","impact_pct":18.6},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":-9.4},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":9.1},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":4.4},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":4.3},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":3.9},{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":2.6},{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":-0.0}],"nearby_comparables":[{"name":"서울숲길 50","road_address":"서울 성동구 서울숲길 50","distance_m":67.0,"trade_ym":"202509","actual_price_eok":260.0,"price_per_land_pyeong_manwon":16248.0,"land_area_m2":529.0,"building_area_m2":1129.3,"built_year":1988,"road_condition":"25m미만","zoning":"준주거","lat":37.547905,"lng":127.042976},{"name":"서울숲길 52","road_address":"서울 성동구 서울숲길 52","distance_m":75.0,"trade_ym":"202509","actual_price_eok":186.0,"price_per_land_pyeong_manwon":14888.0,"land_area_m2":413.0,"building_area_m2":1042.6,"built_year":1984,"road_condition":"25m미만","zoning":"준주거","lat":37.547867,"lng":127.043243},{"name":"Forest Seongsu","road_address":"서울 성동구 서울숲6길 13","distance_m":88.0,"trade_ym":"202408","actual_price_eok":119.0,"price_per_land_pyeong_manwon":17030.0,"land_area_m2":231.0,"building_area_m2":576.1,"built_year":2021,"road_condition":"8m미만","zoning":"제2종일반주거","lat":37.547717,"lng":127.043066},{"name":"왕십리로 107","road_address":"서울 성동구 왕십리로 107","distance_m":197.0,"trade_ym":"202510","actual_price_eok":64.5,"price_per_land_pyeong_manwon":16277.0,"land_area_m2":131.0,"building_area_m2":129.2,"built_year":1977,"road_condition":"25m이상","zoning":"제2종일반주거","lat":37.54715,"lng":127.044412},{"name":"왕십리로5길 12-2","road_address":"서울 성동구 왕십리로5길 12-2","distance_m":199.0,"trade_ym":"202606","actual_price_eok":20.5,"price_per_land_pyeong_manwon":15760.0,"land_area_m2":43.0,"building_area_m2":80.5,"built_year":1969,"road_condition":"12m미만","zoning":"제2종일반주거","lat":37.547078,"lng":127.044332}]},{"id":"seongsu_02","name":"DL 성수","subdistrict":"성수역·아차산로 오피스 상권","dong":"성수동2가","road_address":"서울 성동구 성수이로 127","jibun_address":"서울특별시 성동구 성수동2가 289-8","lat":37.54628,"lng":127.057367,"specs":{"land_area_m2":680.7,"land_area_pyeong":205.9,"building_area_m2":3243.8,"actual_far_pct":476.5,"built_year":2015,"floors_above":8,"floors_below":1,"zoning":"준공업","main_use":"제1종근린생활","road_condition":"25m미만","elevator_cnt":1,"parking_cnt":31,"nearest_station":"성수역","dist_subway_m":226.0},"transaction":{"trade_ym":"202508","trade_day":1,"trade_type":"중개거래","actual_price_eok":360.0,"actual_pplp_manwon":17483.0},"valuation":{"status_code":"UNDERVALUED","status_label":"저평가","status_color":"#10b981","gap_pct":-21.3,"ols_fair_price_eok":507.1,"sem_intrinsic_price_eok":533.0,"sem_spatial_spillover_eok":-75.7,"sem_spatial_spillover_pct":-14.2,"sem_fair_price_at_trade_eok":457.3,"sem_fair_pplp_at_trade_manwon":22209.0,"sem_fair_price_202612_eok":526.5,"sem_fair_pplp_202612_manwon":25569.0},"factor_contributions":[{"factor":"has_elevator","label":"승강기 보유","impact_pct":18.6},{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":16.5},{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":-14.2},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":8.0},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":7.2},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":3.9},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":3.3},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":-0.1}],"nearby_comparables":[{"name":"아차산로7길 16","road_address":"서울 성동구 아차산로7길 16","distance_m":224.0,"trade_ym":"202510","actual_price_eok":75.5,"price_per_land_pyeong_manwon":14579.0,"land_area_m2":171.2,"building_area_m2":185.9,"built_year":1973,"road_condition":"12m미만","zoning":"준공업","lat":37.546597,"lng":127.054862},{"name":"김주필의원","road_address":"서울 성동구 아차산로7가길 1","distance_m":236.0,"trade_ym":"202609","actual_price_eok":73.0,"price_per_land_pyeong_manwon":13370.0,"land_area_m2":180.5,"building_area_m2":461.1,"built_year":1984,"road_condition":"12m미만","zoning":"준공업","lat":37.546227,"lng":127.05469},{"name":"세종빌딩","road_address":"서울 성동구 성수이로20길 3","distance_m":281.0,"trade_ym":"202503","actual_price_eok":535.0,"price_per_land_pyeong_manwon":26405.0,"land_area_m2":669.8,"building_area_m2":3725.7,"built_year":2013,"road_condition":"25m미만","zoning":"준공업","lat":37.543737,"lng":127.057215},{"name":"아차산로7길 43-7","road_address":"서울 성동구 아차산로7길 43-7","distance_m":335.0,"trade_ym":"202609","actual_price_eok":25.0,"price_per_land_pyeong_manwon":7554.0,"land_area_m2":109.4,"building_area_m2":195.0,"built_year":2022,"road_condition":"8m미만","zoning":"준공업","lat":37.548924,"lng":127.055521},{"name":"광나루로 238","road_address":"서울 성동구 광나루로 238","distance_m":344.0,"trade_ym":"202604","actual_price_eok":108.0,"price_per_land_pyeong_manwon":11893.0,"land_area_m2":300.2,"building_area_m2":588.4,"built_year":1981,"road_condition":"25m이상","zoning":"준공업","lat":37.549233,"lng":127.05615}]},{"id":"seongsu_03","name":"팩토리얼성수","subdistrict":"연무장길 핵심 상권","dong":"성수동2가","road_address":"서울 성동구 연무장7길 13","jibun_address":"서울특별시 성동구 성수동2가 314-11","lat":37.544183,"lng":127.054483,"specs":{"land_area_m2":2528.6,"land_area_pyeong":764.9,"building_area_m2":21059.8,"actual_far_pct":832.9,"built_year":2024,"floors_above":10,"floors_below":5,"zoning":"준공업","main_use":"업무","road_condition":"12m미만","elevator_cnt":5,"parking_cnt":151,"nearest_station":"성수역","dist_subway_m":138.0},"transaction":{"trade_ym":"202512","trade_day":22,"trade_type":"직거래","actual_price_eok":2548.2,"actual_pplp_manwon":33315.0},"valuation":{"status_code":"UNDERVALUED","status_label":"저평가","status_color":"#10b981","gap_pct":-11.9,"ols_fair_price_eok":2363.3,"sem_intrinsic_price_eok":2451.3,"sem_spatial_spillover_eok":440.1,"sem_spatial_spillover_pct":18.0,"sem_fair_price_at_trade_eok":2891.4,"sem_fair_pplp_at_trade_manwon":37801.0,"sem_fair_price_202612_eok":3213.6,"sem_fair_pplp_202612_manwon":42014.0},"factor_contributions":[{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":32.1},{"factor":"has_elevator","label":"승강기 보유","impact_pct":18.6},{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":18.0},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":11.8},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":8.0},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":4.4},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":3.9},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":3.5}],"nearby_comparables":[{"name":"연무장5가길 16","road_address":"서울 성동구 연무장5가길 16","distance_m":75.0,"trade_ym":"202512","actual_price_eok":123.0,"price_per_land_pyeong_manwon":31063.0,"land_area_m2":130.9,"building_area_m2":138.5,"built_year":1973,"road_condition":"8m미만","zoning":"준공업","lat":37.543517,"lng":127.05435},{"name":"린빌딩","road_address":"서울 성동구 연무장7길 7-1","distance_m":79.0,"trade_ym":"202402","actual_price_eok":86.0,"price_per_land_pyeong_manwon":19419.0,"land_area_m2":146.4,"building_area_m2":399.1,"built_year":1986,"road_condition":"12m미만","zoning":"준공업","lat":37.543472,"lng":127.054451},{"name":"연무장7길 8","road_address":"서울 성동구 연무장7길 8","distance_m":97.0,"trade_ym":"202507","actual_price_eok":127.5,"price_per_land_pyeong_manwon":26950.0,"land_area_m2":156.4,"building_area_m2":293.3,"built_year":1985,"road_condition":"12m미만","zoning":"준공업","lat":37.543314,"lng":127.054605},{"name":"연무장길 41-18","road_address":"서울 성동구 연무장길 41-18","distance_m":106.0,"trade_ym":"202608","actual_price_eok":64.5,"price_per_land_pyeong_manwon":19419.0,"land_area_m2":109.8,"building_area_m2":188.2,"built_year":1985,"road_condition":"8m미만","zoning":"준공업","lat":37.543252,"lng":127.054195},{"name":"투윈빌딩Ⅲ","road_address":"서울 성동구 연무장7가길 2","distance_m":120.0,"trade_ym":"202510","actual_price_eok":90.0,"price_per_land_pyeong_manwon":21026.0,"land_area_m2":141.5,"building_area_m2":365.5,"built_year":1995,"road_condition":"8m미만","zoning":"준공업","lat":37.543107,"lng":127.054636}]},{"id":"seongsu_04","name":"메종앨리","subdistrict":"연무장길 핵심 상권","dong":"성수동2가","road_address":"서울 성동구 연무장길 5-9","jibun_address":"서울특별시 성동구 성수동2가 301-61","lat":37.544249,"lng":127.050365,"specs":{"land_area_m2":101.8,"land_area_pyeong":30.8,"building_area_m2":117.0,"actual_far_pct":114.9,"built_year":1973,"floors_above":2,"floors_below":1,"zoning":"준공업","main_use":"제2종근린생활","road_condition":"8m미만","elevator_cnt":0,"parking_cnt":0,"nearest_station":"뚝섬역","dist_subway_m":420.0},"transaction":{"trade_ym":"202606","trade_day":5,"trade_type":"중개거래","actual_price_eok":51.3,"actual_pplp_manwon":16659.0},"valuation":{"status_code":"UNDERVALUED","status_label":"저평가","status_color":"#10b981","gap_pct":-11.3,"ols_fair_price_eok":48.8,"sem_intrinsic_price_eok":43.4,"sem_spatial_spillover_eok":14.4,"sem_spatial_spillover_pct":33.2,"sem_fair_price_at_trade_eok":57.8,"sem_fair_pplp_at_trade_manwon":18776.0,"sem_fair_price_202612_eok":61.0,"sem_fair_pplp_202612_manwon":19795.0},"factor_contributions":[{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":33.2},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":-9.4},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":9.1},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":3.9},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":-3.8},{"factor":"has_elevator","label":"승강기 보유","impact_pct":-3.4},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":-1.8},{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":-0.3}],"nearby_comparables":[{"name":"연무장길 5-10","road_address":"서울 성동구 연무장길 5-10","distance_m":10.0,"trade_ym":"202603","actual_price_eok":39.5,"price_per_land_pyeong_manwon":13574.0,"land_area_m2":96.2,"building_area_m2":110.6,"built_year":1973,"road_condition":"8m미만","zoning":"준공업","lat":37.544208,"lng":127.050467},{"name":"연무장길 5","road_address":"서울 성동구 연무장길 5","distance_m":22.0,"trade_ym":"202607","actual_price_eok":187.0,"price_per_land_pyeong_manwon":54852.0,"land_area_m2":112.7,"building_area_m2":268.6,"built_year":1984,"road_condition":"12m미만","zoning":"준공업","lat":37.544074,"lng":127.050259},{"name":"KEY빌딩","road_address":"서울 성동구 성수일로 45","distance_m":79.0,"trade_ym":"202511","actual_price_eok":220.0,"price_per_land_pyeong_manwon":39355.0,"land_area_m2":184.8,"building_area_m2":536.6,"built_year":2009,"road_condition":"25m미만","zoning":"준공업","lat":37.544525,"lng":127.049535},{"name":"연무장길 14-2","road_address":"서울 성동구 연무장길 14-2","distance_m":80.0,"trade_ym":"202411","actual_price_eok":213.0,"price_per_land_pyeong_manwon":26069.0,"land_area_m2":270.1,"building_area_m2":705.2,"built_year":1989,"road_condition":"12m미만","zoning":"준공업","lat":37.543669,"lng":127.050912},{"name":"성수일로 47","road_address":"서울 성동구 성수일로 47","distance_m":95.0,"trade_ym":"202607","actual_price_eok":343.5,"price_per_land_pyeong_manwon":16626.0,"land_area_m2":683.0,"building_area_m2":890.5,"built_year":1964,"road_condition":"25m미만","zoning":"준공업","lat":37.544733,"lng":127.04948}]},{"id":"seongsu_05","name":"CORNER19","subdistrict":"연무장길 핵심 상권","dong":"성수동2가","road_address":"서울 성동구 연무장5길 14","jibun_address":"서울특별시 성동구 성수동2가 314-19","lat":37.544295,"lng":127.053053,"specs":{"land_area_m2":418.5,"land_area_pyeong":126.6,"building_area_m2":2249.6,"actual_far_pct":537.5,"built_year":2021,"floors_above":7,"floors_below":3,"zoning":"준공업","main_use":"제2종근린생활","road_condition":"8m미만","elevator_cnt":1,"parking_cnt":16,"nearest_station":"성수역","dist_subway_m":258.0},"transaction":{"trade_ym":"202611","trade_day":20,"trade_type":"직거래","actual_price_eok":355.0,"actual_pplp_manwon":28042.0},"valuation":{"status_code":"FAIR","status_label":"적정가","status_color":"#3b82f6","gap_pct":-4.9,"ols_fair_price_eok":304.8,"sem_intrinsic_price_eok":308.4,"sem_spatial_spillover_eok":64.8,"sem_spatial_spillover_pct":21.0,"sem_fair_price_at_trade_eok":373.2,"sem_fair_pplp_at_trade_manwon":29479.0,"sem_fair_price_202612_eok":376.5,"sem_fair_pplp_202612_manwon":29740.0},"factor_contributions":[{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":21.0},{"factor":"has_elevator","label":"승강기 보유","impact_pct":18.6},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":14.0},{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":12.7},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":-9.4},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":8.1},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":4.0},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":3.9}],"nearby_comparables":[{"name":"팩토리얼성수","road_address":"서울 성동구 연무장7길 13","distance_m":127.0,"trade_ym":"202512","actual_price_eok":2548.2,"price_per_land_pyeong_manwon":33315.0,"land_area_m2":2528.6,"building_area_m2":21059.8,"built_year":2024,"road_condition":"12m미만","zoning":"준공업","lat":37.544183,"lng":127.054483},{"name":"연무장5가길 16","road_address":"서울 성동구 연무장5가길 16","distance_m":143.0,"trade_ym":"202512","actual_price_eok":123.0,"price_per_land_pyeong_manwon":31063.0,"land_area_m2":130.9,"building_area_m2":138.5,"built_year":1973,"road_condition":"8m미만","zoning":"준공업","lat":37.543517,"lng":127.05435},{"name":"성수이로7길 46","road_address":"서울 성동구 성수이로7길 46","distance_m":146.0,"trade_ym":"202504","actual_price_eok":110.0,"price_per_land_pyeong_manwon":30253.0,"land_area_m2":120.2,"building_area_m2":172.7,"built_year":1976,"road_condition":"12m미만","zoning":"준공업","lat":37.542982,"lng":127.053226},{"name":"연무장길 41-9","road_address":"서울 성동구 연무장길 41-9","distance_m":152.0,"trade_ym":"202601","actual_price_eok":57.5,"price_per_land_pyeong_manwon":17312.0,"land_area_m2":109.8,"building_area_m2":65.9,"built_year":1971,"road_condition":"8m미만","zoning":"준공업","lat":37.543133,"lng":127.053976},{"name":"연무장길 41-18","road_address":"서울 성동구 연무장길 41-18","distance_m":153.0,"trade_ym":"202608","actual_price_eok":64.5,"price_per_land_pyeong_manwon":19419.0,"land_area_m2":109.8,"building_area_m2":188.2,"built_year":1985,"road_condition":"8m미만","zoning":"준공업","lat":37.543252,"lng":127.054195}]},{"id":"seongsu_06","name":"투윈빌딩Ⅲ","subdistrict":"연무장길 핵심 상권","dong":"성수동2가","road_address":"서울 성동구 연무장7가길 2","jibun_address":"서울특별시 성동구 성수동2가 315-52","lat":37.543107,"lng":127.054636,"specs":{"land_area_m2":141.5,"land_area_pyeong":42.8,"building_area_m2":365.5,"actual_far_pct":258.3,"built_year":1995,"floors_above":4,"floors_below":1,"zoning":"준공업","main_use":"제2종근린생활","road_condition":"8m미만","elevator_cnt":0,"parking_cnt":2,"nearest_station":"성수역","dist_subway_m":201.0},"transaction":{"trade_ym":"202510","trade_day":3,"trade_type":"중개거래","actual_price_eok":90.0,"actual_pplp_manwon":21026.0},"valuation":{"status_code":"FAIR","status_label":"적정가","status_color":"#3b82f6","gap_pct":2.0,"ols_fair_price_eok":84.6,"sem_intrinsic_price_eok":73.9,"sem_spatial_spillover_eok":14.4,"sem_spatial_spillover_pct":19.4,"sem_fair_price_at_trade_eok":88.3,"sem_fair_pplp_at_trade_manwon":20624.0,"sem_fair_price_202612_eok":99.9,"sem_fair_pplp_202612_manwon":23330.0},"factor_contributions":[{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":20.0},{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":19.4},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":-9.4},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":3.9},{"factor":"has_elevator","label":"승강기 보유","impact_pct":-3.4},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":2.3},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":1.7},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":0.8}],"nearby_comparables":[{"name":"연무장7길 8","road_address":"서울 성동구 연무장7길 8","distance_m":23.0,"trade_ym":"202507","actual_price_eok":127.5,"price_per_land_pyeong_manwon":26950.0,"land_area_m2":156.4,"building_area_m2":293.3,"built_year":1985,"road_condition":"12m미만","zoning":"준공업","lat":37.543314,"lng":127.054605},{"name":"연무장길 41-18","road_address":"서울 성동구 연무장길 41-18","distance_m":42.0,"trade_ym":"202608","actual_price_eok":64.5,"price_per_land_pyeong_manwon":19419.0,"land_area_m2":109.8,"building_area_m2":188.2,"built_year":1985,"road_condition":"8m미만","zoning":"준공업","lat":37.543252,"lng":127.054195},{"name":"린빌딩","road_address":"서울 성동구 연무장7길 7-1","distance_m":43.0,"trade_ym":"202402","actual_price_eok":86.0,"price_per_land_pyeong_manwon":19419.0,"land_area_m2":146.4,"building_area_m2":399.1,"built_year":1986,"road_condition":"12m미만","zoning":"준공업","lat":37.543472,"lng":127.054451},{"name":"연무장5가길 16","road_address":"서울 성동구 연무장5가길 16","distance_m":52.0,"trade_ym":"202512","actual_price_eok":123.0,"price_per_land_pyeong_manwon":31063.0,"land_area_m2":130.9,"building_area_m2":138.5,"built_year":1973,"road_condition":"8m미만","zoning":"준공업","lat":37.543517,"lng":127.05435},{"name":"연무장길 43","road_address":"서울 성동구 연무장길 43","distance_m":55.0,"trade_ym":"202603","actual_price_eok":123.0,"price_per_land_pyeong_manwon":21423.0,"land_area_m2":189.8,"building_area_m2":248.0,"built_year":1972,"road_condition":"12m미만","zoning":"준공업","lat":37.54294,"lng":127.054048}]},{"id":"seongsu_07","name":"메종포레스트","subdistrict":"서울숲·아뜰리에길 상권","dong":"성수동1가","road_address":"서울 성동구 서울숲2길 11-13","jibun_address":"서울특별시 성동구 성수동1가 685-442","lat":37.547704,"lng":127.039981,"specs":{"land_area_m2":136.0,"land_area_pyeong":41.1,"building_area_m2":209.3,"actual_far_pct":153.9,"built_year":1990,"floors_above":2,"floors_below":1,"zoning":"제2종일반주거","main_use":"제2종근린생활","road_condition":"8m미만","elevator_cnt":0,"parking_cnt":0,"nearest_station":"서울숲역","dist_subway_m":616.0},"transaction":{"trade_ym":"202606","trade_day":18,"trade_type":"중개거래","actual_price_eok":57.5,"actual_pplp_manwon":13977.0},"valuation":{"status_code":"FAIR","status_label":"적정가","status_color":"#3b82f6","gap_pct":4.4,"ols_fair_price_eok":53.8,"sem_intrinsic_price_eok":47.9,"sem_spatial_spillover_eok":7.2,"sem_spatial_spillover_pct":15.0,"sem_fair_price_at_trade_eok":55.1,"sem_fair_pplp_at_trade_manwon":13384.0,"sem_fair_price_202612_eok":58.0,"sem_fair_pplp_202612_manwon":14110.0},"factor_contributions":[{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":15.0},{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":-9.5},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":-9.4},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":-9.4},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":9.1},{"factor":"has_elevator","label":"승강기 보유","impact_pct":-3.4},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":-1.6},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":0.2}],"nearby_comparables":[{"name":"서울숲2길 15","road_address":"서울 성동구 서울숲2길 15","distance_m":53.0,"trade_ym":"202403","actual_price_eok":31.4,"price_per_land_pyeong_manwon":9268.0,"land_area_m2":112.0,"building_area_m2":245.8,"built_year":1994,"road_condition":"8m미만","zoning":"준공업","lat":37.5473,"lng":127.040312},{"name":"서울숲2길 17","road_address":"서울 성동구 서울숲2길 17","distance_m":73.0,"trade_ym":"202607","actual_price_eok":95.0,"price_per_land_pyeong_manwon":21077.0,"land_area_m2":149.0,"building_area_m2":178.7,"built_year":1975,"road_condition":"8m미만","zoning":"제2종일반주거","lat":37.547259,"lng":127.040592},{"name":"서울숲2길 20-1","road_address":"서울 성동구 서울숲2길 20-1","distance_m":117.0,"trade_ym":"202608","actual_price_eok":80.0,"price_per_land_pyeong_manwon":20989.0,"land_area_m2":126.0,"building_area_m2":290.5,"built_year":1993,"road_condition":"8m미만","zoning":"제2종일반주거","lat":37.546962,"lng":127.040934},{"name":"서울숲2길 24","road_address":"서울 성동구 서울숲2길 24","distance_m":155.0,"trade_ym":"202408","actual_price_eok":63.0,"price_per_land_pyeong_manwon":19648.0,"land_area_m2":106.0,"building_area_m2":158.7,"built_year":1977,"road_condition":"8m미만","zoning":"제2종일반주거","lat":37.546844,"lng":127.041362},{"name":"서울숲길 50","road_address":"서울 성동구 서울숲길 50","distance_m":265.0,"trade_ym":"202509","actual_price_eok":260.0,"price_per_land_pyeong_manwon":16248.0,"land_area_m2":529.0,"building_area_m2":1129.3,"built_year":1988,"road_condition":"25m미만","zoning":"준주거","lat":37.547905,"lng":127.042976}]},{"id":"seongsu_08","name":"슈퍼패스트 서울숲","subdistrict":"성수역·아차산로 오피스 상권","dong":"성수동1가","road_address":"서울 성동구 아차산로 6","jibun_address":"서울특별시 성동구 성수동1가 656-1731","lat":37.547694,"lng":127.045124,"specs":{"land_area_m2":1881.0,"land_area_pyeong":569.0,"building_area_m2":16968.5,"actual_far_pct":902.1,"built_year":2023,"floors_above":11,"floors_below":6,"zoning":"준공업","main_use":"업무","road_condition":"25m이상","elevator_cnt":7,"parking_cnt":0,"nearest_station":"뚝섬역","dist_subway_m":206.0},"transaction":{"trade_ym":"202509","trade_day":3,"trade_type":"직거래","actual_price_eok":1816.6,"actual_pplp_manwon":31926.0},"valuation":{"status_code":"OVERVALUED","status_label":"고평가(프리미엄)","status_color":"#ef4444","gap_pct":16.7,"ols_fair_price_eok":1498.2,"sem_intrinsic_price_eok":1612.5,"sem_spatial_spillover_eok":-55.9,"sem_spatial_spillover_pct":-3.5,"sem_fair_price_at_trade_eok":1556.6,"sem_fair_pplp_at_trade_manwon":27357.0,"sem_fair_price_202612_eok":1776.4,"sem_fair_pplp_202612_manwon":31220.0},"factor_contributions":[{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":19.3},{"factor":"has_elevator","label":"승강기 보유","impact_pct":18.6},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":12.5},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":8.0},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":4.3},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":3.9},{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":-3.5},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":0.8}],"nearby_comparables":[{"name":"왕십리로10길 1-14","road_address":"서울 성동구 왕십리로10길 1-14","distance_m":32.0,"trade_ym":"202606","actual_price_eok":71.5,"price_per_land_pyeong_manwon":14590.0,"land_area_m2":162.0,"building_area_m2":232.7,"built_year":1970,"road_condition":"8m미만","zoning":"준공업","lat":37.547425,"lng":127.044983},{"name":"왕십리로10길 5-9","road_address":"서울 성동구 왕십리로10길 5-9","distance_m":53.0,"trade_ym":"202410","actual_price_eok":59.0,"price_per_land_pyeong_manwon":11145.0,"land_area_m2":175.0,"building_area_m2":187.4,"built_year":1971,"road_condition":"8m미만","zoning":"준공업","lat":37.547219,"lng":127.045237},{"name":"왕십리로 108","road_address":"서울 성동구 왕십리로 108","distance_m":62.0,"trade_ym":"202504","actual_price_eok":84.5,"price_per_land_pyeong_manwon":16930.0,"land_area_m2":165.0,"building_area_m2":395.5,"built_year":1976,"road_condition":"25m이상","zoning":"준공업","lat":37.547199,"lng":127.044785},{"name":"왕십리로 107","road_address":"서울 성동구 왕십리로 107","distance_m":87.0,"trade_ym":"202510","actual_price_eok":64.5,"price_per_land_pyeong_manwon":16277.0,"land_area_m2":131.0,"building_area_m2":129.2,"built_year":1977,"road_condition":"25m이상","zoning":"제2종일반주거","lat":37.54715,"lng":127.044412},{"name":"왕십리로5길 12-2","road_address":"서울 성동구 왕십리로5길 12-2","distance_m":98.0,"trade_ym":"202606","actual_price_eok":20.5,"price_per_land_pyeong_manwon":15760.0,"land_area_m2":43.0,"building_area_m2":80.5,"built_year":1969,"road_condition":"12m미만","zoning":"제2종일반주거","lat":37.547078,"lng":127.044332}]},{"id":"seongsu_09","name":"98빌딩","subdistrict":"연무장길 핵심 상권","dong":"성수동2가","road_address":"서울 성동구 연무장길 98","jibun_address":"서울특별시 성동구 성수동2가 272-11","lat":37.540908,"lng":127.059939,"specs":{"land_area_m2":380.2,"land_area_pyeong":115.0,"building_area_m2":1106.9,"actual_far_pct":291.1,"built_year":2003,"floors_above":5,"floors_below":0,"zoning":"준공업","main_use":"제2종근린생활","road_condition":"12m미만","elevator_cnt":0,"parking_cnt":6,"nearest_station":"성수역","dist_subway_m":538.0},"transaction":{"trade_ym":"202409","trade_day":11,"trade_type":"중개거래","actual_price_eok":245.0,"actual_pplp_manwon":21302.0},"valuation":{"status_code":"OVERVALUED","status_label":"고평가(프리미엄)","status_color":"#ef4444","gap_pct":24.3,"ols_fair_price_eok":167.8,"sem_intrinsic_price_eok":167.9,"sem_spatial_spillover_eok":29.2,"sem_spatial_spillover_pct":17.4,"sem_fair_price_at_trade_eok":197.1,"sem_fair_pplp_at_trade_manwon":17136.0,"sem_fair_price_202612_eok":250.0,"sem_fair_pplp_202612_manwon":21735.0},"factor_contributions":[{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":17.4},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":-9.3},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":8.0},{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":-6.4},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":3.9},{"factor":"has_elevator","label":"승강기 보유","impact_pct":-3.4},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":3.2},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":1.8}],"nearby_comparables":[{"name":"연무장길 100-1","road_address":"서울 성동구 연무장길 100-1","distance_m":18.0,"trade_ym":"202501","actual_price_eok":124.5,"price_per_land_pyeong_manwon":24411.0,"land_area_m2":168.6,"building_area_m2":449.1,"built_year":1991,"road_condition":"12m미만","zoning":"준공업","lat":37.54088,"lng":127.060145},{"name":"성수이로16길 25","road_address":"서울 성동구 성수이로16길 25","distance_m":73.0,"trade_ym":"202508","actual_price_eok":110.0,"price_per_land_pyeong_manwon":18940.0,"land_area_m2":192.0,"building_area_m2":394.8,"built_year":1985,"road_condition":"12m미만","zoning":"준공업","lat":37.540493,"lng":127.059292},{"name":"동일로 75-18","road_address":"서울 성동구 동일로 75-18","distance_m":220.0,"trade_ym":"202401","actual_price_eok":17.0,"price_per_land_pyeong_manwon":5854.0,"land_area_m2":96.0,"building_area_m2":190.8,"built_year":1996,"road_condition":"8m미만","zoning":"준공업","lat":37.540102,"lng":127.062214},{"name":"글로우업리즈(글로우업리즈 2사옥)","road_address":"서울 성동구 연무장13길 5","distance_m":220.0,"trade_ym":"202509","actual_price_eok":280.0,"price_per_land_pyeong_manwon":18643.0,"land_area_m2":496.5,"building_area_m2":2282.8,"built_year":2016,"road_condition":"12m미만","zoning":"준공업","lat":37.542155,"lng":127.058001},{"name":"뚝섬로15길 27-10","road_address":"서울 성동구 뚝섬로15길 27-10","distance_m":225.0,"trade_ym":"202510","actual_price_eok":21.0,"price_per_land_pyeong_manwon":7012.0,"land_area_m2":99.0,"building_area_m2":92.2,"built_year":1968,"road_condition":"8m미만","zoning":"준공업","lat":37.539281,"lng":127.061468}]},{"id":"seongsu_10","name":"KEY빌딩","subdistrict":"뚝섬역·성수일로 상권","dong":"성수동1가","road_address":"서울 성동구 성수일로 45","jibun_address":"서울특별시 성동구 성수동1가 16-9","lat":37.544525,"lng":127.049535,"specs":{"land_area_m2":184.8,"land_area_pyeong":55.9,"building_area_m2":536.6,"actual_far_pct":290.4,"built_year":2009,"floors_above":5,"floors_below":0,"zoning":"준공업","main_use":"제2종근린생활","road_condition":"25m미만","elevator_cnt":1,"parking_cnt":4,"nearest_station":"뚝섬역","dist_subway_m":352.0},"transaction":{"trade_ym":"202511","trade_day":28,"trade_type":"중개거래","actual_price_eok":220.0,"actual_pplp_manwon":39355.0},"valuation":{"status_code":"OVERVALUED","status_label":"고평가(프리미엄)","status_color":"#ef4444","gap_pct":52.2,"ols_fair_price_eok":119.7,"sem_intrinsic_price_eok":127.0,"sem_spatial_spillover_eok":17.5,"sem_spatial_spillover_pct":13.8,"sem_fair_price_at_trade_eok":144.5,"sem_fair_pplp_at_trade_manwon":25852.0,"sem_fair_price_202612_eok":162.0,"sem_fair_pplp_202612_manwon":28988.0},"factor_contributions":[{"factor":"has_elevator","label":"승강기 보유","impact_pct":18.6},{"factor":"spatial_spillover","label":"주변 상권 공간 파급효과 (λWu)","impact_pct":13.8},{"factor":"is_wide_road","label":"8m 이상 도로 접면","impact_pct":8.0},{"factor":"log_dist_subway","label":"지하철역 거리(로그)","impact_pct":4.2},{"factor":"is_semi_ind","label":"준공업·준주거 지역","impact_pct":3.9},{"factor":"log_actual_far","label":"실제 용적률(로그)","impact_pct":3.2},{"factor":"time_idx","label":"거래시점 추세(월)","impact_pct":2.6},{"factor":"bldg_age","label":"건축연령(년)","impact_pct":2.5}],"nearby_comparables":[{"name":"성수일로 47","road_address":"서울 성동구 성수일로 47","distance_m":24.0,"trade_ym":"202607","actual_price_eok":343.5,"price_per_land_pyeong_manwon":16626.0,"land_area_m2":683.0,"building_area_m2":890.5,"built_year":1964,"road_condition":"25m미만","zoning":"준공업","lat":37.544733,"lng":127.04948},{"name":"상원1길 11","road_address":"서울 성동구 상원1길 11","distance_m":73.0,"trade_ym":"202507","actual_price_eok":20.5,"price_per_land_pyeong_manwon":15760.0,"land_area_m2":43.0,"building_area_m2":39.0,"built_year":1971,"road_condition":"12m미만","zoning":"준공업","lat":37.544954,"lng":127.048903},{"name":"메종앨리","road_address":"서울 성동구 연무장길 5-9","distance_m":79.0,"trade_ym":"202606","actual_price_eok":51.3,"price_per_land_pyeong_manwon":16659.0,"land_area_m2":101.8,"building_area_m2":117.0,"built_year":1973,"road_condition":"8m미만","zoning":"준공업","lat":37.544249,"lng":127.050365},{"name":"연무장길 5","road_address":"서울 성동구 연무장길 5","distance_m":81.0,"trade_ym":"202607","actual_price_eok":187.0,"price_per_land_pyeong_manwon":54852.0,"land_area_m2":112.7,"building_area_m2":268.6,"built_year":1984,"road_condition":"12m미만","zoning":"준공업","lat":37.544074,"lng":127.050259},{"name":"연무장길 5-10","road_address":"서울 성동구 연무장길 5-10","distance_m":89.0,"trade_ym":"202603","actual_price_eok":39.5,"price_per_land_pyeong_manwon":13574.0,"land_area_m2":96.2,"building_area_m2":110.6,"built_year":1973,"road_condition":"8m미만","zoning":"준공업","lat":37.544208,"lng":127.050467}]}],"all_trades_context":[{"lat":37.540102,"lng":127.062214,"pplp":5854.0,"price_eok":17.0,"spillover_pct":0.2,"trade_ym":"202401","addr":"동일로 75-18"},{"lat":37.54554,"lng":127.046,"pplp":12079.0,"price_eok":47.5,"spillover_pct":-12.8,"trade_ym":"202401","addr":"왕십리로4가길 3"},{"lat":37.543472,"lng":127.054451,"pplp":19419.0,"price_eok":86.0,"spillover_pct":22.4,"trade_ym":"202402","addr":"연무장7길 7-1"},{"lat":37.535945,"lng":127.059227,"pplp":10042.0,"price_eok":16.1,"spillover_pct":-10.2,"trade_ym":"202402","addr":"둘레23길 14"},{"lat":37.545695,"lng":127.046404,"pplp":7764.0,"price_eok":15.5,"spillover_pct":-1.1,"trade_ym":"202402","addr":"왕십리로6길 16-1"},{"lat":37.542819,"lng":127.053747,"pplp":21856.0,"price_eok":80.0,"spillover_pct":17.9,"trade_ym":"202403","addr":"연무장길 38-2"},{"lat":37.5473,"lng":127.040312,"pplp":9268.0,"price_eok":31.4,"spillover_pct":29.2,"trade_ym":"202403","addr":"서울숲2길 15"},{"lat":37.538991,"lng":127.061632,"pplp":8875.0,"price_eok":40.0,"spillover_pct":-11.2,"trade_ym":"202403","addr":"뚝섬로15길 28-1"},{"lat":37.53921,"lng":127.056465,"pplp":15376.0,"price_eok":40.0,"spillover_pct":8.9,"trade_ym":"202403","addr":"성수이로8길 11"},{"lat":37.545124,"lng":127.048544,"pplp":28116.0,"price_eok":86.8,"spillover_pct":7.4,"trade_ym":"202404","addr":"왕십리로6길 35"},{"lat":37.542009,"lng":127.048008,"pplp":6887.0,"price_eok":20.0,"spillover_pct":-1.2,"trade_ym":"202405","addr":"성수일로3길 5-8"},{"lat":37.542616,"lng":127.053077,"pplp":14808.0,"price_eok":185.0,"spillover_pct":20.5,"trade_ym":"202407","addr":"성수이로7길 41"},{"lat":37.547755,"lng":127.065768,"pplp":8736.0,"price_eok":235.0,"spillover_pct":-17.2,"trade_ym":"202407","addr":"아차산로17길 63"},{"lat":37.543449,"lng":127.051504,"pplp":24901.0,"price_eok":250.0,"spillover_pct":29.2,"trade_ym":"202407","addr":"연무장길 20"},{"lat":37.548921,"lng":127.048268,"pplp":11969.0,"price_eok":76.2,"spillover_pct":-9.4,"trade_ym":"202407","addr":"상원8길 1"},{"lat":37.543407,"lng":127.06404,"pplp":16374.0,"price_eok":95.0,"spillover_pct":-16.3,"trade_ym":"202408","addr":"아차산로17길 12-3"},{"lat":37.547717,"lng":127.043066,"pplp":17030.0,"price_eok":119.0,"spillover_pct":-1.3,"trade_ym":"202408","addr":"서울숲6길 13"},{"lat":37.548667,"lng":127.049167,"pplp":14302.0,"price_eok":48.5,"spillover_pct":-10.9,"trade_ym":"202408","addr":"상원6길 10"},{"lat":37.546844,"lng":127.041362,"pplp":19648.0,"price_eok":63.0,"spillover_pct":21.7,"trade_ym":"202408","addr":"서울숲2길 24"},{"lat":37.536521,"lng":127.05759,"pplp":6991.0,"price_eok":70.0,"spillover_pct":-7.4,"trade_ym":"202408","addr":"성덕정길 128"},{"lat":37.538836,"lng":127.055628,"pplp":21325.0,"price_eok":812.2,"spillover_pct":0.9,"trade_ym":"202409","addr":"뚝섬로 403"},{"lat":37.540908,"lng":127.059939,"pplp":21302.0,"price_eok":245.0,"spillover_pct":17.4,"trade_ym":"202409","addr":"연무장길 98"},{"lat":37.547219,"lng":127.045237,"pplp":11145.0,"price_eok":59.0,"spillover_pct":1.0,"trade_ym":"202410","addr":"왕십리로10길 5-9"},{"lat":37.543669,"lng":127.050912,"pplp":26069.0,"price_eok":213.0,"spillover_pct":28.7,"trade_ym":"202411","addr":"연무장길 14-2"},{"lat":37.548882,"lng":127.048773,"pplp":15490.0,"price_eok":79.0,"spillover_pct":-11.8,"trade_ym":"202412","addr":"상원길 50-25"},{"lat":37.54088,"lng":127.060145,"pplp":24411.0,"price_eok":124.5,"spillover_pct":12.3,"trade_ym":"202501","addr":"연무장길 100-1"},{"lat":37.537958,"lng":127.054018,"pplp":11019.0,"price_eok":23.0,"spillover_pct":15.9,"trade_ym":"202502","addr":"성덕정길 95-13"},{"lat":37.549426,"lng":127.054768,"pplp":10248.0,"price_eok":74.0,"spillover_pct":-5.8,"trade_ym":"202502","addr":"광나루로4가길 11-8"},{"lat":37.538191,"lng":127.050126,"pplp":12015.0,"price_eok":52.7,"spillover_pct":5.2,"trade_ym":"202503","addr":"성덕정길 59"},{"lat":37.543737,"lng":127.057215,"pplp":26405.0,"price_eok":535.0,"spillover_pct":9.3,"trade_ym":"202503","addr":"성수이로20길 3"},{"lat":37.538991,"lng":127.050592,"pplp":9917.0,"price_eok":61.5,"spillover_pct":4.2,"trade_ym":"202503","addr":"뚝섬로4길 17-1"},{"lat":37.53865,"lng":127.054429,"pplp":10626.0,"price_eok":18.0,"spillover_pct":13.2,"trade_ym":"202503","addr":"성수이로 33-19"},{"lat":37.542084,"lng":127.054423,"pplp":10218.0,"price_eok":34.0,"spillover_pct":18.3,"trade_ym":"202504","addr":"성수일로4가길 3"},{"lat":37.535724,"lng":127.059951,"pplp":8534.0,"price_eok":87.0,"spillover_pct":-6.2,"trade_ym":"202504","addr":"동일로 27"},{"lat":37.537911,"lng":127.051773,"pplp":9957.0,"price_eok":50.0,"spillover_pct":3.1,"trade_ym":"202504","addr":"성덕정길 74-1"},{"lat":37.538294,"lng":127.049161,"pplp":11695.0,"price_eok":37.5,"spillover_pct":2.0,"trade_ym":"202504","addr":"성덕정길 52"},{"lat":37.547199,"lng":127.044785,"pplp":16930.0,"price_eok":84.5,"spillover_pct":-0.0,"trade_ym":"202504","addr":"왕십리로 108"},{"lat":37.538392,"lng":127.053973,"pplp":11498.0,"price_eok":8.0,"spillover_pct":16.4,"trade_ym":"202504","addr":"성덕정15길 12"},{"lat":37.542982,"lng":127.053226,"pplp":30253.0,"price_eok":110.0,"spillover_pct":18.1,"trade_ym":"202504","addr":"성수이로7길 46"},{"lat":37.538046,"lng":127.054836,"pplp":10780.0,"price_eok":15.0,"spillover_pct":14.1,"trade_ym":"202505","addr":"성수이로 36-11"},{"lat":37.535393,"lng":127.058155,"pplp":10995.0,"price_eok":30.0,"spillover_pct":-9.1,"trade_ym":"202506","addr":"둘레19길 10-1"},{"lat":37.544954,"lng":127.048903,"pplp":15760.0,"price_eok":20.5,"spillover_pct":22.2,"trade_ym":"202507","addr":"상원1길 11"},{"lat":37.543314,"lng":127.054605,"pplp":26950.0,"price_eok":127.5,"spillover_pct":16.6,"trade_ym":"202507","addr":"연무장7길 8"},{"lat":37.538349,"lng":127.056177,"pplp":7725.0,"price_eok":93.0,"spillover_pct":14.2,"trade_ym":"202507","addr":"뚝섬로 410"},{"lat":37.55111,"lng":127.046433,"pplp":8658.0,"price_eok":33.0,"spillover_pct":-8.2,"trade_ym":"202507","addr":"왕십리로16길 23"},{"lat":37.542259,"lng":127.05407,"pplp":26077.0,"price_eok":86.8,"spillover_pct":7.4,"trade_ym":"202507","addr":"성수일로4길 48"},{"lat":37.54628,"lng":127.057367,"pplp":17483.0,"price_eok":360.0,"spillover_pct":-14.2,"trade_ym":"202508","addr":"성수이로 127"},{"lat":37.540493,"lng":127.059292,"pplp":18940.0,"price_eok":110.0,"spillover_pct":9.5,"trade_ym":"202508","addr":"성수이로16길 25"},{"lat":37.539207,"lng":127.056824,"pplp":16529.0,"price_eok":28.0,"spillover_pct":11.1,"trade_ym":"202508","addr":"뚝섬로11길 11"},{"lat":37.547867,"lng":127.043243,"pplp":14888.0,"price_eok":186.0,"spillover_pct":4.6,"trade_ym":"202509","addr":"서울숲길 52"},{"lat":37.547905,"lng":127.042976,"pplp":16248.0,"price_eok":260.0,"spillover_pct":2.5,"trade_ym":"202509","addr":"서울숲길 50"},{"lat":37.547694,"lng":127.045124,"pplp":31926.0,"price_eok":1816.6,"spillover_pct":-3.5,"trade_ym":"202509","addr":"아차산로 6"},{"lat":37.542155,"lng":127.058001,"pplp":18643.0,"price_eok":280.0,"spillover_pct":4.1,"trade_ym":"202509","addr":"연무장13길 5"},{"lat":37.54648,"lng":127.043466,"pplp":18045.0,"price_eok":119.0,"spillover_pct":7.0,"trade_ym":"202509","addr":"서울숲2길 43"},{"lat":37.546236,"lng":127.061612,"pplp":11305.0,"price_eok":234.9,"spillover_pct":-11.9,"trade_ym":"202509","addr":"아차산로13길 33"},{"lat":37.543107,"lng":127.054636,"pplp":21026.0,"price_eok":90.0,"spillover_pct":19.4,"trade_ym":"202510","addr":"연무장7가길 2"},{"lat":37.54715,"lng":127.044412,"pplp":16277.0,"price_eok":64.5,"spillover_pct":0.1,"trade_ym":"202510","addr":"왕십리로 107"},{"lat":37.539281,"lng":127.061468,"pplp":7012.0,"price_eok":21.0,"spillover_pct":-2.4,"trade_ym":"202510","addr":"뚝섬로15길 27-10"},{"lat":37.546597,"lng":127.054862,"pplp":14579.0,"price_eok":75.5,"spillover_pct":-15.7,"trade_ym":"202510","addr":"아차산로7길 16"},{"lat":37.548502,"lng":127.052849,"pplp":15004.0,"price_eok":37.0,"spillover_pct":-9.2,"trade_ym":"202511","addr":"성수일로12길 16-1"},{"lat":37.546717,"lng":127.043739,"pplp":12987.0,"price_eok":38.5,"spillover_pct":11.4,"trade_ym":"202511","addr":"서울숲4길 28-14"},{"lat":37.538932,"lng":127.053538,"pplp":11949.0,"price_eok":34.7,"spillover_pct":11.2,"trade_ym":"202511","addr":"성덕정15길 11-19"},{"lat":37.544525,"lng":127.049535,"pplp":39355.0,"price_eok":220.0,"spillover_pct":13.8,"trade_ym":"202511","addr":"성수일로 45"},{"lat":37.543517,"lng":127.05435,"pplp":31063.0,"price_eok":123.0,"spillover_pct":12.7,"trade_ym":"202512","addr":"연무장5가길 16"},{"lat":37.538081,"lng":127.054351,"pplp":15194.0,"price_eok":11.9,"spillover_pct":20.2,"trade_ym":"202512","addr":"성수이로 31"},{"lat":37.544183,"lng":127.054483,"pplp":33315.0,"price_eok":2548.2,"spillover_pct":18.0,"trade_ym":"202512","addr":"연무장7길 13"},{"lat":37.548562,"lng":127.052793,"pplp":12543.0,"price_eok":31.0,"spillover_pct":-4.3,"trade_ym":"202512","addr":"성수일로12길 16"},{"lat":37.543133,"lng":127.053976,"pplp":17312.0,"price_eok":57.5,"spillover_pct":18.9,"trade_ym":"202601","addr":"연무장길 41-9"},{"lat":37.54214,"lng":127.054731,"pplp":21376.0,"price_eok":71.0,"spillover_pct":6.0,"trade_ym":"202602","addr":"성수이로7가길 19-24"},{"lat":37.538121,"lng":127.051408,"pplp":12198.0,"price_eok":100.0,"spillover_pct":2.0,"trade_ym":"202602","addr":"성덕정길 71"},{"lat":37.535768,"lng":127.055493,"pplp":7784.0,"price_eok":150.0,"spillover_pct":2.0,"trade_ym":"202602","addr":"둘레15길 11"},{"lat":37.539094,"lng":127.05436,"pplp":12046.0,"price_eok":17.5,"spillover_pct":12.5,"trade_ym":"202603","addr":"뚝섬로 391"},{"lat":37.54294,"lng":127.054048,"pplp":21423.0,"price_eok":123.0,"spillover_pct":20.3,"trade_ym":"202603","addr":"연무장길 43"},{"lat":37.544208,"lng":127.050467,"pplp":13574.0,"price_eok":39.5,"spillover_pct":36.8,"trade_ym":"202603","addr":"연무장길 5-10"},{"lat":37.543683,"lng":127.064138,"pplp":10043.0,"price_eok":73.0,"spillover_pct":-9.7,"trade_ym":"202603","addr":"아차산로17길 16"},{"lat":37.549233,"lng":127.05615,"pplp":11893.0,"price_eok":108.0,"spillover_pct":-16.5,"trade_ym":"202604","addr":"광나루로 238"},{"lat":37.54284,"lng":127.049257,"pplp":20937.0,"price_eok":19.0,"spillover_pct":7.7,"trade_ym":"202604","addr":"성수일로 26"},{"lat":37.547043,"lng":127.044349,"pplp":16913.0,"price_eok":22.0,"spillover_pct":1.1,"trade_ym":"202604","addr":"왕십리로5길 12-1"},{"lat":37.538287,"lng":127.05435,"pplp":27048.0,"price_eok":27.0,"spillover_pct":9.0,"trade_ym":"202604","addr":"성덕정15길 6-57"},{"lat":37.549504,"lng":127.05448,"pplp":13970.0,"price_eok":95.0,"spillover_pct":-5.5,"trade_ym":"202604","addr":"광나루로4가길 7"},{"lat":37.536332,"lng":127.059404,"pplp":10648.0,"price_eok":67.0,"spillover_pct":-6.1,"trade_ym":"202605","addr":"성덕정길 146"},{"lat":37.541605,"lng":127.044482,"pplp":14144.0,"price_eok":255.0,"spillover_pct":-8.5,"trade_ym":"202605","addr":"왕십리로 46"},{"lat":37.544249,"lng":127.050365,"pplp":16659.0,"price_eok":51.3,"spillover_pct":33.2,"trade_ym":"202606","addr":"연무장길 5-9"},{"lat":37.547078,"lng":127.044332,"pplp":15760.0,"price_eok":20.5,"spillover_pct":2.5,"trade_ym":"202606","addr":"왕십리로5길 12-2"},{"lat":37.548506,"lng":127.042958,"pplp":16362.0,"price_eok":49.0,"spillover_pct":2.6,"trade_ym":"202606","addr":"서울숲7길 9"},{"lat":37.547425,"lng":127.044983,"pplp":14590.0,"price_eok":71.5,"spillover_pct":0.4,"trade_ym":"202606","addr":"왕십리로10길 1-14"},{"lat":37.542307,"lng":127.058068,"pplp":19226.0,"price_eok":385.0,"spillover_pct":-2.7,"trade_ym":"202606","addr":"연무장13길 7"},{"lat":37.547704,"lng":127.039981,"pplp":13977.0,"price_eok":57.5,"spillover_pct":15.0,"trade_ym":"202606","addr":"서울숲2길 11-13"},{"lat":37.54616,"lng":127.043467,"pplp":15889.0,"price_eok":74.5,"spillover_pct":12.0,"trade_ym":"202606","addr":"서울숲2길 46-10"},{"lat":37.54355,"lng":127.063802,"pplp":11275.0,"price_eok":49.9,"spillover_pct":-9.5,"trade_ym":"202606","addr":"아차산로17길 11-1"},{"lat":37.544733,"lng":127.04948,"pplp":16626.0,"price_eok":343.5,"spillover_pct":28.7,"trade_ym":"202607","addr":"성수일로 47"},{"lat":37.538257,"lng":127.050055,"pplp":15026.0,"price_eok":105.0,"spillover_pct":2.3,"trade_ym":"202607","addr":"성덕정길 57-1"},{"lat":37.541917,"lng":127.053998,"pplp":26734.0,"price_eok":208.0,"spillover_pct":14.0,"trade_ym":"202607","addr":"성수이로7길 30"},{"lat":37.544074,"lng":127.050259,"pplp":54852.0,"price_eok":187.0,"spillover_pct":13.7,"trade_ym":"202607","addr":"연무장길 5"},{"lat":37.541487,"lng":127.048295,"pplp":15949.0,"price_eok":165.0,"spillover_pct":-5.0,"trade_ym":"202607","addr":"성수일로 9"},{"lat":37.538573,"lng":127.055373,"pplp":9585.0,"price_eok":127.0,"spillover_pct":12.8,"trade_ym":"202607","addr":"뚝섬로 404"},{"lat":37.547259,"lng":127.040592,"pplp":21077.0,"price_eok":95.0,"spillover_pct":10.4,"trade_ym":"202607","addr":"서울숲2길 17"},{"lat":37.540031,"lng":127.062273,"pplp":13300.0,"price_eok":34.6,"spillover_pct":-17.2,"trade_ym":"202608","addr":"동일로 75-14"},{"lat":37.541968,"lng":127.047804,"pplp":13381.0,"price_eok":25.5,"spillover_pct":-11.6,"trade_ym":"202608","addr":"뚝섬로1가길 27"},{"lat":37.546962,"lng":127.040934,"pplp":20989.0,"price_eok":80.0,"spillover_pct":24.7,"trade_ym":"202608","addr":"서울숲2길 20-1"},{"lat":37.543252,"lng":127.054195,"pplp":19419.0,"price_eok":64.5,"spillover_pct":20.7,"trade_ym":"202608","addr":"연무장길 41-18"},{"lat":37.54655,"lng":127.043652,"pplp":16002.0,"price_eok":45.5,"spillover_pct":10.3,"trade_ym":"202609","addr":"서울숲4길 28-24"},{"lat":37.548924,"lng":127.055521,"pplp":7554.0,"price_eok":25.0,"spillover_pct":-6.7,"trade_ym":"202609","addr":"아차산로7길 43-7"},{"lat":37.54184,"lng":127.048442,"pplp":18129.0,"price_eok":51.0,"spillover_pct":-4.9,"trade_ym":"202609","addr":"성수일로 13"},{"lat":37.546227,"lng":127.05469,"pplp":13370.0,"price_eok":73.0,"spillover_pct":-4.7,"trade_ym":"202609","addr":"아차산로7가길 1"},{"lat":37.544295,"lng":127.053053,"pplp":28042.0,"price_eok":355.0,"spillover_pct":21.0,"trade_ym":"202611","addr":"연무장5길 14"},{"lat":37.549374,"lng":127.054343,"pplp":16041.0,"price_eok":85.5,"spillover_pct":-6.9,"trade_ym":"202612","addr":"광나루로4가길 8"}]};
+
+      const SUBWAY_STATIONS = [
+        { name: "성수역", line: "2호선", color: "#16a34a", lat: 37.544581, lng: 127.055961 },
+        { name: "뚝섬역", line: "2호선", color: "#16a34a", lat: 37.547184, lng: 127.047367 },
+        { name: "서울숲역", line: "수인분당", color: "#eab308", lat: 37.543617, lng: 127.044707 }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      let selectedId = "seongsu_04"; // Default: 메종앨리
+      let activeFilter = "ALL";
+      let currentMapMode = "hot";
+      let hotTileErrorCount = 0;
+      let autoSwitchedToVector = false;
+
+      // Directional label placement per building to avoid overlap at zoom 15
+      const LABEL_POSITIONS = {
+        seongsu_01: "top",          // 팔레트성수
+        seongsu_07: "bottom-left",  // 메종포레스트
+        seongsu_08: "top-right",    // 슈퍼패스트 서울숲
+        seongsu_10: "top-left",     // KEY빌딩
+        seongsu_04: "bottom-right", // 메종앨리
+        seongsu_05: "top-left",     // CORNER19
+        seongsu_03: "top-right",    // 팩토리얼성수
+        seongsu_06: "bottom",       // 투윈빌딩Ⅲ
+        seongsu_02: "top-right",    // DL 성수
+        seongsu_09: "bottom-right"  // 98빌딩
+      };
+
+      let map = null;
+      let baseLayers = {};
+      let spilloverLayer = null;
+      let comparableLayer = null;
+      let demoMarkersLayer = null;
+      let comparableMarkerMap = {};
+      let decompChartInstance = null;
+      let factorChartInstance = null;
+      let isAgentRunning = false;
+
+      // Cached AI opinions: { [buildingId]: { source, sections: [{title, body}], trace } }
+      const aiOpinionCache = {};
+
+      // Format YYYYMM -> YYYY.MM
+      function fmtYm(ym) {
+        const s = String(ym || "");
+        return s.length === 6 ? `${s.slice(0, 4)}.${s.slice(4, 6)}` : s;
+      }
+
+      // =========================================================================
+      // 3. BUILT-IN ZERO-NETWORK SEONGSU VECTOR BASEMAP LAYER
+      // =========================================================================
+      function createSeongsuVectorLayer() {
+        const group = L.layerGroup();
+
+        // 서울숲 공원
+        L.polygon(
+          [[37.5468, 127.0355], [37.5466, 127.0420], [37.5432, 127.0430], [37.5390, 127.0412], [37.5395, 127.0345]],
+          { color: "#86efac", weight: 1.5, fillColor: "#bbf7d0", fillOpacity: 0.72, interactive: false }
+        ).addTo(group);
+
+        // 한강 수변
+        L.polygon(
+          [[37.5342, 127.0340], [37.5348, 127.0480], [37.5338, 127.0680], [37.5280, 127.0680], [37.5280, 127.0340]],
+          { color: "#7dd3fc", weight: 1, fillColor: "#bae6fd", fillOpacity: 0.75, interactive: false }
+        ).addTo(group);
+
+        // Subtle subdistrict zones
+        const zones = [
+          { center: [37.5435, 127.0535], radius: 340, label: "연무장길 핵심 상권" },
+          { center: [37.5474, 127.0418], radius: 260, label: "서울숲·아뜰리에길" },
+          { center: [37.5462, 127.0582], radius: 280, label: "성수역 오피스 상권" }
+        ];
+        zones.forEach((z) => {
+          L.circle(z.center, {
+            radius: z.radius,
+            color: "#94a3b8",
+            weight: 1,
+            dashArray: "4, 6",
+            fillColor: "#cbd5e1",
+            fillOpacity: 0.14,
+            interactive: false
+          }).addTo(group);
+          L.marker(z.center, {
+            interactive: false,
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="tv-vector-zone-label">${z.label}</div>`,
+              iconSize: [120, 18],
+              iconAnchor: [60, 9]
+            })
+          }).addTo(group);
+        });
+
+        // Major Seongsu-dong Roads
+        const roads = [
+          { name: "아차산로", pts: [[37.5480, 127.0430], [37.5471, 127.0474], [37.5446, 127.0560], [37.5405, 127.0680]], w: 6, labelPt: [37.5458, 127.0520] },
+          { name: "연무장길", pts: [[37.5442, 127.0496], [37.5433, 127.0542], [37.5422, 127.0580], [37.5409, 127.0605]], w: 4.5, labelPt: [37.5428, 127.0560] },
+          { name: "뚝섬로", pts: [[37.5416, 127.0444], [37.5390, 127.0510], [37.5388, 127.0556], [37.5392, 127.0625]], w: 5.5, labelPt: [37.5389, 127.0528] },
+          { name: "왕십리로", pts: [[37.5515, 127.0440], [37.5472, 127.0448], [37.5436, 127.0447], [37.5370, 127.0435]], w: 5.5, labelPt: [37.5495, 127.0444] },
+          { name: "성수이로", pts: [[37.5495, 127.0582], [37.5463, 127.0574], [37.5437, 127.0572], [37.5380, 127.0545]], w: 5, labelPt: [37.5480, 127.0578] },
+          { name: "성수일로", pts: [[37.5488, 127.0525], [37.5445, 127.0495], [37.5415, 127.0483]], w: 4.5, labelPt: [37.5425, 127.0488] }
+        ];
+        roads.forEach((r) => {
+          L.polyline(r.pts, { color: "#cbd5e1", weight: r.w + 2, opacity: 0.9, interactive: false }).addTo(group);
+          L.polyline(r.pts, { color: "#ffffff", weight: r.w, opacity: 1, interactive: false }).addTo(group);
+          L.marker(r.labelPt, {
+            interactive: false,
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="tv-vector-road-label">${r.name}</div>`,
+              iconSize: [52, 18],
+              iconAnchor: [26, 9]
+            })
+          }).addTo(group);
+        });
+
+        // Subway Lines
+        L.polyline(
+          [[37.5495, 127.0390], [37.54718, 127.04737], [37.54458, 127.05596], [37.54037, 127.06928]],
+          { color: "#16a34a", weight: 3, dashArray: "7, 6", opacity: 0.85, interactive: false }
+        ).addTo(group);
+
+        L.polyline(
+          [[37.5535, 127.0415], [37.54362, 127.04471], [37.5340, 127.0420]],
+          { color: "#eab308", weight: 3, dashArray: "7, 6", opacity: 0.85, interactive: false }
+        ).addTo(group);
+
+        // 서울숲 & 한강 Landmarks
+        L.marker([37.5430, 127.0386], {
+          interactive: false,
+          icon: L.divIcon({
+            className: "",
+            html: `<div style="color:#15803d;font-size:12px;font-weight:800;white-space:nowrap;">서울숲 공원</div>`,
+            iconSize: [70, 18],
+            iconAnchor: [35, 9]
+          })
+        }).addTo(group);
+
+        L.marker([37.5322, 127.0510], {
+          interactive: false,
+          icon: L.divIcon({
+            className: "",
+            html: `<div style="color:#0369a1;font-size:12px;font-weight:800;white-space:nowrap;letter-spacing:0.2em;">한 강</div>`,
+            iconSize: [60, 18],
+            iconAnchor: [30, 9]
+          })
+        }).addTo(group);
+
+        return group;
+      }
+
+      // =========================================================================
+      // 4. LEAFLET MAP INITIALIZATION & LAYERS
+      // =========================================================================
+      function initMap() {
+        const mapEl = $("map");
+        if (!mapEl || typeof L === "undefined") return;
+
+        map = L.map("map", {
+          center: [37.5446, 127.0510],
+          zoom: 15,
+          zoomControl: true
+        });
+
+        // Mode 1: OSM France HOT (Default)
+        const hotLayer = L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+          subdomains: "abc",
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap contributors, HOT"
+        });
+
+        // Automatic fallback if > 4 tiles fail
+        hotLayer.on("tileerror", () => {
+          hotTileErrorCount += 1;
+          if (hotTileErrorCount > 4 && currentMapMode === "hot" && !autoSwitchedToVector) {
+            autoSwitchedToVector = true;
+            switchMapMode("vector");
+            const toast = $("mapFallbackToast");
+            if (toast) toast.classList.remove("hidden");
+          }
+        });
+
+        // Mode 2: Esri World Imagery Satellite
+        const satLayer = L.tileLayer(
+          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          {
+            maxZoom: 18,
+            attribution: "Tiles &copy; Esri"
+          }
+        );
+
+        // Mode 3: Built-in Seongsu Vector Map
+        const vectorLayer = createSeongsuVectorLayer();
+
+        baseLayers = {
+          hot: hotLayer,
+          satellite: satLayer,
+          vector: vectorLayer
+        };
+
+        baseLayers.hot.addTo(map);
+        currentMapMode = "hot";
+
+        spilloverLayer = L.layerGroup().addTo(map);
+        comparableLayer = L.layerGroup().addTo(map);
+        demoMarkersLayer = L.layerGroup().addTo(map);
+
+        // Subway Station Pins (strictly below z-index 700)
+        SUBWAY_STATIONS.forEach((st) => {
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="tv-subway-badge"><span class="w-2 h-2 rounded-full" style="background:${st.color};"></span>${st.name}</div>`,
+            iconSize: [64, 22],
+            iconAnchor: [32, 11]
+          });
+          L.marker([st.lat, st.lng], { icon, interactive: false, zIndexOffset: 80 }).addTo(map);
+        });
+
+        renderSpilloverLayer();
+        renderDemoMarkers();
+      }
+
+      function switchMapMode(mode) {
+        if (!map || !baseLayers[mode]) return;
+        if (currentMapMode !== mode) {
+          if (baseLayers[currentMapMode]) map.removeLayer(baseLayers[currentMapMode]);
+          baseLayers[mode].addTo(map);
+          currentMapMode = mode;
+        }
+
+        const mapEl = $("map");
+        if (mapEl) {
+          if (mode === "vector") mapEl.classList.add("vector-map-bg");
+          else mapEl.classList.remove("vector-map-bg");
+        }
+
+        const btns = {
+          hot: $("modeHotBtn"),
+          satellite: $("modeSatBtn"),
+          vector: $("modeVectorBtn")
+        };
+        Object.entries(btns).forEach(([k, el]) => {
+          if (!el) return;
+          el.className = k === mode
+            ? "px-2.5 py-1 rounded-lg bg-[#0f172a] text-white transition whitespace-nowrap shrink-0"
+            : "px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 transition whitespace-nowrap shrink-0";
+        });
+      }
+
+      function renderSpilloverLayer() {
+        if (!spilloverLayer) return;
+        spilloverLayer.clearLayers();
+
+        APP_DATA.all_trades_context.forEach((t) => {
+          const isPos = t.spillover_pct >= 0;
+          const absVal = Math.min(Math.abs(t.spillover_pct), 35);
+          const color = isPos ? (absVal > 18 ? "#dc2626" : "#f97316") : (absVal > 10 ? "#0284c7" : "#38bdf8");
+          const radius = 5 + (absVal / 35) * 6;
+
+          const circle = L.circleMarker([t.lat, t.lng], {
+            radius,
+            color: "#ffffff",
+            weight: 1,
+            fillColor: color,
+            fillOpacity: 0.48
+          });
+
+          circle.bindTooltip(
+            `<div style="font-family:'Noto Sans KR',sans-serif;font-size:11px;">
+              <strong>${t.addr}</strong> (${fmtYm(t.trade_ym)})<br/>
+              실거래: <strong>${t.price_eok}억</strong> · 평당 ${Math.round(t.pplp).toLocaleString()}만<br/>
+              공간 파급효과(λWu): <strong style="color:${isPos ? "#dc2626" : "#0284c7"};">${isPos ? "+" : ""}${t.spillover_pct}%</strong>
+            </div>`,
+            { direction: "top", offset: [0, -4] }
+          );
+          circle.addTo(spilloverLayer);
+        });
+      }
+
+      function renderDemoMarkers() {
+        if (!demoMarkersLayer) return;
+        demoMarkersLayer.clearLayers();
+
+        const filtered = APP_DATA.demo_buildings.filter(
+          (b) => activeFilter === "ALL" || b.valuation.status_code === activeFilter
+        );
+
+        filtered.forEach((b) => {
+          const isSelected = b.id === selectedId;
+          const gapStr = `${b.valuation.gap_pct > 0 ? "+" : ""}${b.valuation.gap_pct.toFixed(1)}%`;
+          const pos = LABEL_POSITIONS[b.id] || "top";
+
+          const badgeClass = isSelected ? "tv-pin-badge-selected" : "tv-pin-badge-unselected";
+          const statusDotHtml = isSelected
+            ? ""
+            : `<span style="width:6px;height:6px;border-radius:9999px;background:${b.valuation.status_color};flex-shrink:0;"></span>`;
+
+          const html = `
+            <div class="tv-pin-anchor">
+              ${isSelected ? `<div class="tv-pin-pulse" style="background:${b.valuation.status_color};"></div>` : ""}
+              <div class="tv-pin-dot" style="background:${b.valuation.status_color};"></div>
+              <div class="tv-pin-badge ${badgeClass} tv-pos-${pos}">
+                ${statusDotHtml}
+                <span>${b.name}</span>
+                <span style="color:${b.valuation.status_color};font-weight:800;">${gapStr}</span>
+              </div>
+            </div>
+          `;
+
+          const icon = L.divIcon({
+            className: "",
+            html,
+            iconSize: [18, 18],
+            iconAnchor: [9, 9]
+          });
+
+          const marker = L.marker([b.lat, b.lng], {
+            icon,
+            zIndexOffset: isSelected ? 500 : 100
+          });
+
+          marker.on("mouseover", () => {
+            if (!isSelected) marker.setZIndexOffset(450);
+          });
+          marker.on("mouseout", () => {
+            if (!isSelected) marker.setZIndexOffset(100);
+          });
+          marker.on("click", () => selectBuilding(b.id, true));
+          marker.addTo(demoMarkersLayer);
+        });
+      }
+
+      function renderComparableConnections(b, shouldFly) {
+        if (!comparableLayer || !map) return;
+        comparableLayer.clearLayers();
+        comparableMarkerMap = {};
+
+        b.nearby_comparables.forEach((comp, idx) => {
+          L.polyline([[b.lat, b.lng], [comp.lat, comp.lng]], {
+            color: "#475569",
+            weight: 1.6,
+            dashArray: "5, 6",
+            opacity: 0.72
+          }).addTo(comparableLayer);
+
+          const m = L.marker([comp.lat, comp.lng], {
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="tv-comp-dot"></div>`,
+              iconSize: [11, 11],
+              iconAnchor: [5.5, 5.5]
+            }),
+            zIndexOffset: 200
+          });
+
+          marker.on("mouseover", () => {
+            if (!isSelected) marker.setZIndexOffset(850);
+          });
+          marker.on("mouseout", () => {
+            if (!isSelected) marker.setZIndexOffset(500);
+          });
+          marker.on("click", () => selectBuilding(b.id, true));
+          marker.addTo(demoMarkersLayer);
+        });
+      }
+
+      function renderComparableConnections(b, shouldFly) {
+        if (!comparableLayer || !map) return;
+        comparableLayer.clearLayers();
+        comparableMarkerMap = {};
+
+        b.nearby_comparables.forEach((comp, idx) => {
+          L.polyline([[b.lat, b.lng], [comp.lat, comp.lng]], {
+            color: "#475569",
+            weight: 1.6,
+            dashArray: "5, 6",
+            opacity: 0.72
+          }).addTo(comparableLayer);
+
+          const m = L.marker([comp.lat, comp.lng], {
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="tv-comp-dot"></div>`,
+              iconSize: [11, 11],
+              iconAnchor: [5.5, 5.5]
+            }),
+            zIndexOffset: 300
+          });
+
+          m.bindTooltip(
+            `<div style="font-family:'Noto Sans KR',sans-serif;font-size:11px;">
+              <strong>${comp.name}</strong> (${Math.round(comp.distance_m)}m)<br/>
+              실거래 ${comp.actual_price_eok}억 · 평당 ${Math.round(comp.price_per_land_pyeong_manwon).toLocaleString()}만
+            </div>`,
+            { direction: "top", offset: [0, -6] }
+          );
+
+          m.bindPopup(`
+            <div style="font-family:'Noto Sans KR',sans-serif;min-width:170px;font-size:12px;">
+              <div style="font-size:10.5px;color:#64748b;font-weight:700;">인근 비교사례 #${idx + 1} · 거리 ${Math.round(comp.distance_m)}m</div>
+              <div style="font-size:13px;font-weight:800;color:#0f172a;margin:2px 0;">${comp.name}</div>
+              <div>실거래가: <strong>${comp.actual_price_eok.toLocaleString()}억</strong> (${fmtYm(comp.trade_ym)})</div>
+              <div>토지 평당가: <strong>${Math.round(comp.price_per_land_pyeong_manwon).toLocaleString()}만 원</strong></div>
+              <div style="color:#64748b;font-size:11px;margin-top:2px;">대지 ${comp.land_area_m2}㎡ · ${comp.built_year}년 준공</div>
+            </div>
+          `);
+
+          m.addTo(comparableLayer);
+          comparableMarkerMap[idx] = m;
+        });
+
+        if (shouldFly) {
+          map.flyTo([b.lat, b.lng], 16, { duration: 0.6 });
+        }
+      }
+
+      // =========================================================================
+      // 5. SELECT BUILDING & RENDER RIGHT PANEL
+      // =========================================================================
+      function renderQuickSelectStrip() {
+        const strip = $("quickSelectStrip");
+        if (!strip) return;
+
+        const filtered = APP_DATA.demo_buildings.filter(
+          (b) => activeFilter === "ALL" || b.valuation.status_code === activeFilter
+        );
+
+        strip.innerHTML = filtered.map((b) => {
+          const active = b.id === selectedId;
+          const gapStr = `${b.valuation.gap_pct > 0 ? "+" : ""}${b.valuation.gap_pct.toFixed(1)}%`;
+          return `
+            <button data-bldg-id="${b.id}"
+              class="quick-bldg-btn whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 border tabular-nums ${
+                active
+                  ? "bg-[#0f172a] text-white border-[#0f172a] shadow-sm"
+                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+              }">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${b.valuation.status_color};"></span>
+              <span>${b.name}</span>
+              <span class="text-[10px] ${active ? "text-slate-300" : "text-slate-400"}">${gapStr}</span>
+            </button>
+          `;
+        }).join("");
+
+        strip.querySelectorAll(".quick-bldg-btn").forEach((btn) => {
+          btn.addEventListener("click", () => selectBuilding(btn.dataset.bldgId, true));
+        });
+      }
+
+      function selectBuilding(id, flyToMap) {
+        const b = APP_DATA.demo_buildings.find((item) => item.id === id);
+        if (!b) return;
+        selectedId = id;
+
+        renderDemoMarkers();
+        renderQuickSelectStrip();
+        renderComparableConnections(b, flyToMap);
+
+        // Header
+        if ($("bldgSubdistrict")) $("bldgSubdistrict").textContent = b.subdistrict;
+        if ($("bldgDong")) $("bldgDong").textContent = b.dong;
+        if ($("bldgName")) $("bldgName").textContent = b.name;
+        if ($("bldgAddress")) $("bldgAddress").textContent = b.road_address;
+        if ($("bldgJibun")) $("bldgJibun").textContent = b.jibun_address;
+
+        const gapStr = `${b.valuation.gap_pct > 0 ? "+" : ""}${b.valuation.gap_pct.toFixed(1)}%`;
+        const badgeEl = $("bldgStatusBadge");
+        if (badgeEl) {
+          badgeEl.style.backgroundColor = b.valuation.status_color + "18";
+          badgeEl.style.color = b.valuation.status_color;
+          badgeEl.style.border = `1px solid ${b.valuation.status_color}45`;
+          badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${b.valuation.status_color};"></span>${b.valuation.status_label} (${gapStr})`;
+        }
+
+        // 4 KPI Cards
+        if ($("kpiTradeYm")) $("kpiTradeYm").textContent = fmtYm(b.transaction.trade_ym);
+        if ($("kpiActualPrice")) $("kpiActualPrice").textContent = `${b.transaction.actual_price_eok.toLocaleString()}억`;
+        if ($("kpiActualPplp")) $("kpiActualPplp").textContent = `평당 ${Math.round(b.transaction.actual_pplp_manwon).toLocaleString()}만`;
+
+        if ($("kpiSemTradePrice")) $("kpiSemTradePrice").textContent = `${b.valuation.sem_fair_price_at_trade_eok.toLocaleString()}억`;
+        if ($("kpiGapText")) {
+          $("kpiGapText").textContent = `괴리율 ${gapStr}`;
+          $("kpiGapText").style.color = b.valuation.status_color;
+        }
+
+        if ($("kpiSemNowPrice")) $("kpiSemNowPrice").textContent = `${b.valuation.sem_fair_price_202612_eok.toLocaleString()}억`;
+        if ($("kpiSemNowPplp")) $("kpiSemNowPplp").textContent = `평당 ${Math.round(b.valuation.sem_fair_pplp_202612_manwon).toLocaleString()}만`;
+
+        const isPosSpill = b.valuation.sem_spatial_spillover_eok >= 0;
+        const spillCard = $("kpiSpilloverCard");
+        if (spillCard) {
+          spillCard.className = isPosSpill
+            ? "bg-amber-50/70 rounded-xl p-2.5 border border-amber-200/80"
+            : "bg-sky-50/70 rounded-xl p-2.5 border border-sky-200/80";
+        }
+        if ($("kpiSpilloverVal")) {
+          $("kpiSpilloverVal").textContent = `${isPosSpill ? "+" : ""}${b.valuation.sem_spatial_spillover_eok.toLocaleString()}억`;
+          $("kpiSpilloverVal").className = `text-base font-extrabold mt-1 ${isPosSpill ? "text-amber-950" : "text-sky-950"}`;
+        }
+        if ($("kpiSpilloverPct")) {
+          $("kpiSpilloverPct").textContent = `기초가치 대비 ${isPosSpill ? "+" : ""}${b.valuation.sem_spatial_spillover_pct}%`;
+          $("kpiSpilloverPct").className = `text-[10px] font-bold mt-0.5 ${isPosSpill ? "text-amber-700" : "text-sky-700"}`;
+        }
+
+        // Spillover Callout
+        const callout = $("spilloverCallout");
+        if (callout) {
+          callout.className = `mb-3 p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 tabular-nums ${
+            isPosSpill ? "bg-amber-50/80 border-amber-200 text-amber-950" : "bg-sky-50/80 border-sky-200 text-sky-950"
+          }`;
+          callout.innerHTML = `
+            <div>
+              <span class="font-bold">SEM 가치 분해:</span>
+              <span class="ml-1">자체 기초가치(<strong>${b.valuation.sem_intrinsic_price_eok.toLocaleString()}억</strong>) ${isPosSpill ? "+" : ""} 공간 파급효과(<strong>${isPosSpill ? "+" : ""}${b.valuation.sem_spatial_spillover_eok.toLocaleString()}억</strong>) = <strong>${b.valuation.sem_fair_price_at_trade_eok.toLocaleString()}억</strong></span>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-lg font-bold text-[11px] ${isPosSpill ? "bg-amber-500 text-white" : "bg-sky-600 text-white"}">
+              ${isPosSpill ? "+" : ""}${b.valuation.sem_spatial_spillover_pct}%
+            </span>
+          `;
+        }
+
+        renderDecompChart(b);
+        renderFactorChart(b);
+        renderSpecGrid(b);
+        renderComparablesTable(b);
+        renderToolLogs(b);
+
+        if (aiOpinionCache[b.id]) {
+          restoreCachedAgentUI(b, aiOpinionCache[b.id]);
+        } else {
+          resetAgentUI(b);
+        }
+      }
+
+      // =========================================================================
+      // 6. CHART.JS VISUALIZATIONS
+      // =========================================================================
+      function renderDecompChart(b) {
+        const canvas = $("decompChart");
+        if (!canvas || typeof Chart === "undefined") return;
+        const ctx = canvas.getContext("2d");
+        if (decompChartInstance) {
+          decompChartInstance.destroy();
+          decompChartInstance = null;
+        }
+
+        const v = b.valuation;
+        const isPosSpill = v.sem_spatial_spillover_eok >= 0;
+
+        decompChartInstance = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["실제 거래가", "OLS 예측가", "SEM 적정가", "2026.12 보정가"],
+            datasets: [
+              {
+                label: "실거래 / OLS / SEM 기초가치(Xβ) / 시점보정가",
+                data: [
+                  b.transaction.actual_price_eok,
+                  v.ols_fair_price_eok,
+                  isPosSpill ? v.sem_intrinsic_price_eok : v.sem_fair_price_at_trade_eok,
+                  v.sem_fair_price_202612_eok
+                ],
+                backgroundColor: ["#0f172a", "#94a3b8", "#3b82f6", "#10b981"],
+                borderRadius: 6,
+                barPercentage: 0.56
+              },
+              {
+                label: isPosSpill ? "공간 파급효과 (+λWu)" : "공간 파급효과 (-λWu 차감분)",
+                data: [0, 0, Math.abs(v.sem_spatial_spillover_eok), 0],
+                backgroundColor: isPosSpill ? "#f59e0b" : "#93c5fd",
+                borderRadius: 6,
+                barPercentage: 0.56
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10.5, family: "Noto Sans KR" } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.raw.toLocaleString()}억 원` } }
+            },
+            scales: {
+              x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10.5, weight: "600" } } },
+              y: { stacked: true, grid: { color: "#f1f5f9" }, ticks: { font: { size: 10 }, callback: (val) => val.toLocaleString() + "억" } }
+            }
+          }
+        });
+      }
+
+      function renderFactorChart(b) {
+        const canvas = $("factorChart");
+        if (!canvas || typeof Chart === "undefined") return;
+        const ctx = canvas.getContext("2d");
+        if (factorChartInstance) {
+          factorChartInstance.destroy();
+          factorChartInstance = null;
+        }
+
+        const sorted = [...b.factor_contributions].sort((a, c) => Math.abs(c.impact_pct) - Math.abs(a.impact_pct));
+
+        factorChartInstance = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: sorted.map((f) => f.label),
+            datasets: [{
+              label: "기여도 (%)",
+              data: sorted.map((f) => f.impact_pct),
+              backgroundColor: sorted.map((f) =>
+                f.factor === "spatial_spillover"
+                  ? (f.impact_pct >= 0 ? "#f59e0b" : "#0284c7")
+                  : (f.impact_pct >= 0 ? "#10b981" : "#f43f5e")
+              ),
+              borderRadius: 4,
+              barPercentage: 0.68
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (c) => `성수동 평균 대비 ${c.raw > 0 ? "+" : ""}${c.raw}%` } }
+            },
+            scales: {
+              x: { grid: { color: "#f1f5f9" }, ticks: { font: { size: 10 }, callback: (v) => (v > 0 ? "+" : "") + v + "%" } },
+              y: { grid: { display: false }, ticks: { font: { size: 10.5, family: "Noto Sans KR" } } }
+            }
+          }
+        });
+      }
+
+      function renderSpecGrid(b) {
+        const el = $("specGrid");
+        if (!el) return;
+        const s = b.specs;
+        const items = [
+          { k: "대지면적", v: `${s.land_area_m2}㎡ (${s.land_area_pyeong}평)` },
+          { k: "연면적", v: `${s.building_area_m2.toLocaleString()}㎡` },
+          { k: "실제 용적률", v: `${s.actual_far_pct}%` },
+          { k: "준공연도", v: `${s.built_year}년` },
+          { k: "층수", v: `지상 ${s.floors_above}층 / 지하 ${s.floors_below}층` },
+          { k: "용도지역", v: s.zoning },
+          { k: "도로조건", v: s.road_condition },
+          { k: "승강기 / 주차", v: `${s.elevator_cnt}대 / ${s.parking_cnt}대` },
+          { k: "최단 지하철역", v: `${s.nearest_station} (${Math.round(s.dist_subway_m)}m)` }
+        ];
+        el.innerHTML = items.map((it) => `
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            <div class="text-[10px] text-slate-400 font-medium">${it.k}</div>
+            <div class="text-xs font-bold text-slate-800 mt-0.5">${it.v}</div>
+          </div>
+        `).join("");
+      }
+
+      function renderComparablesTable(b) {
+        const tbody = $("comparablesTableBody");
+        if (!tbody) return;
+        tbody.innerHTML = b.nearby_comparables.map((c, idx) => `
+          <tr data-comp-idx="${idx}" class="comp-row hover:bg-blue-50/60 cursor-pointer transition">
+            <td class="px-2.5 py-2">
+              <div class="font-bold text-slate-900">${c.name}</div>
+              <div class="text-[10px] text-slate-400">대지 ${c.land_area_m2}㎡ · ${c.built_year}년</div>
+            </td>
+            <td class="px-2 py-2 text-right font-semibold text-blue-600">${Math.round(c.distance_m)}m</td>
+            <td class="px-2 py-2 text-right text-slate-500">${fmtYm(c.trade_ym)}</td>
+            <td class="px-2 py-2 text-right font-bold text-slate-900">${c.actual_price_eok.toLocaleString()}억</td>
+            <td class="px-2.5 py-2 text-right text-slate-600">${Math.round(c.price_per_land_pyeong_manwon).toLocaleString()}만</td>
+          </tr>
+        `).join("");
+
+        tbody.querySelectorAll(".comp-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            const idx = Number(row.dataset.compIdx);
+            const m = comparableMarkerMap[idx];
+            if (m && map) {
+              map.flyTo(m.getLatLng(), 17, { duration: 0.5 });
+              m.openPopup();
+            }
+          });
+        });
+      }
+
+      // =========================================================================
+      // 7. AGENTIC AI WORKFLOW (RESILIENT VERCEL /api/appraise + LOCAL SYNTHESIS)
+      // =========================================================================
+      function buildToolPayloads(b) {
+        return {
+          get_spatial_valuation: {
+            input: { building_id: b.id, model: "SEM (KNN=8)" },
+            output: {
+              name: b.name,
+              actual_price_eok: b.transaction.actual_price_eok,
+              actual_pplp_manwon: b.transaction.actual_pplp_manwon,
+              ols_fair_price_eok: b.valuation.ols_fair_price_eok,
+              sem_intrinsic_price_eok: b.valuation.sem_intrinsic_price_eok,
+              sem_spatial_spillover_eok: b.valuation.sem_spatial_spillover_eok,
+              sem_spatial_spillover_pct: b.valuation.sem_spatial_spillover_pct,
+              sem_fair_price_at_trade_eok: b.valuation.sem_fair_price_at_trade_eok,
+              sem_fair_price_202612_eok: b.valuation.sem_fair_price_202612_eok,
+              gap_pct: b.valuation.gap_pct,
+              status_label: b.valuation.status_label
+            }
+          },
+          get_nearby_comparables: {
+            input: { building_id: b.id, top_k: 5 },
+            output: b.nearby_comparables.map((c) => ({
+              name: c.name,
+              distance_m: c.distance_m,
+              trade_ym: c.trade_ym,
+              actual_price_eok: c.actual_price_eok,
+              pplp_manwon: c.price_per_land_pyeong_manwon
+            }))
+          },
+          get_district_insight: {
+            input: { subdistrict: b.subdistrict },
+            output: APP_DATA.district_insights[b.subdistrict]
+          }
+        };
+      }
+
+      function renderToolLogs(b) {
+        const container = $("toolLogsContainer");
+        if (!container) return;
+        const payloads = buildToolPayloads(b);
+        container.innerHTML = Object.entries(payloads).map(([name, data]) => `
+          <div>
+            <div class="text-amber-300 font-bold mb-1">▶ Tool: ${name}()</div>
+            <pre class="text-slate-300 text-[10px] leading-relaxed">${JSON.stringify(data, null, 2)}</pre>
+          </div>
+        `).join("");
+      }
+
+      function setStepUI(num, status, subText) {
+        const card = $(`step-${num}`);
+        const badge = $(`step-${num}-badge`);
+        const sub = $(`step-${num}-sub`);
+        if (!card || !badge) return;
+
+        if (status === "idle") {
+          card.className = "rounded-xl p-2.5 border border-slate-200 bg-slate-50 text-[11px] transition";
+          badge.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600";
+          badge.textContent = "대기";
+        } else if (status === "running") {
+          card.className = "rounded-xl p-2.5 border border-blue-400 bg-blue-50 text-[11px] shadow-sm transition";
+          badge.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white animate-pulse";
+          badge.textContent = "실행중";
+        } else if (status === "done") {
+          card.className = "rounded-xl p-2.5 border border-emerald-300 bg-emerald-50/70 text-[11px] transition";
+          badge.className = "text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white";
+          badge.textContent = "완료";
+        }
+        if (sub && subText) sub.textContent = subText;
+      }
+
+      function resetAgentUI(b) {
+        setStepUI(1, "idle", "SEM 적정가·파급효과");
+        setStepUI(2, "idle", "인근 비교거래 5건");
+        setStepUI(3, "idle", "세부 상권·리스크");
+        setStepUI(4, "idle", "최종 감정평가 의견서");
+        const box = $("aiOpinionBox");
+        if (box) {
+          box.innerHTML = `
+            <div class="flex items-center gap-2 text-slate-500">
+              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span><strong>${b.name}</strong>의 3종 도구 데이터가 준비되었습니다. <strong>[True Value AI 감정평가 실행]</strong> 버튼을 눌러 에이전트 추론을 시작하세요.</span>
+            </div>
+          `;
+        }
+      }
+
+      function buildQuantitativeOpinion(b) {
+        const v = b.valuation;
+        const insight = APP_DATA.district_insights[b.subdistrict];
+        const isPosSpill = v.sem_spatial_spillover_eok >= 0;
+        const signSpill = isPosSpill ? "+" : "";
+        const compAvg = Math.round(
+          b.nearby_comparables.reduce((acc, c) => acc + c.price_per_land_pyeong_manwon, 0) / b.nearby_comparables.length
+        );
+        const nearest = b.nearby_comparables[0];
+
+        const sec1 =
+          `${b.name}(${b.road_address})의 ${fmtYm(b.transaction.trade_ym)} 실거래가는 ${b.transaction.actual_price_eok.toLocaleString()}억 원(토지 평당 ${Math.round(b.transaction.actual_pplp_manwon).toLocaleString()}만 원)입니다. ` +
+          `True Value SEM 공간회귀모형이 산출한 거래시점 적정가(${v.sem_fair_price_at_trade_eok.toLocaleString()}억 원) 대비 ${v.gap_pct > 0 ? "+" : ""}${v.gap_pct}% 괴리를 보여 '${v.status_label}' 구간으로 판정되며, ` +
+          `월별 시장 추세(+0.88%/월)를 반영한 2026년 12월 기준 추정 적정가는 ${v.sem_fair_price_202612_eok.toLocaleString()}억 원(평당 ${Math.round(v.sem_fair_pplp_202612_manwon).toLocaleString()}만 원)입니다.`;
+
+        const sec2 = isPosSpill
+          ? `일반 다중회귀(OLS) 예측가는 ${v.ols_fair_price_eok.toLocaleString()}억 원에 머물렀으나, SEM 모형은 건물 자체 기초가치(${v.sem_intrinsic_price_eok.toLocaleString()}억 원)에 ${b.subdistrict}의 강력한 양(+)의 공간 파급효과(${signSpill}${v.sem_spatial_spillover_eok.toLocaleString()}억 원, ${signSpill}${v.sem_spatial_spillover_pct}%)를 정량 반영해 입지 프리미엄을 정확히 포착했습니다.`
+          : `건물 자체의 물리적·역세권 기초가치는 ${v.sem_intrinsic_price_eok.toLocaleString()}억 원으로 높게 산출되었으나, 인접 블록의 상대적 거래가 분포에 따른 음(-)의 공간 파급효과(${v.sem_spatial_spillover_eok.toLocaleString()}억 원, ${v.sem_spatial_spillover_pct}%)가 반영되어 최종 SEM 적정가 ${v.sem_fair_price_at_trade_eok.toLocaleString()}억 원이 도출되었습니다.`;
+
+        const sec3 =
+          `반경 내 최근접 비교사례 5건의 평균 토지 평당가는 ${compAvg.toLocaleString()}만 원이며, 가장 인접한 ${nearest.name}(거리 ${Math.round(nearest.distance_m)}m, ${fmtYm(nearest.trade_ym)})은 ${nearest.actual_price_eok.toLocaleString()}억 원(평당 ${Math.round(nearest.price_per_land_pyeong_manwon).toLocaleString()}만 원)에 거래되었습니다. ` +
+          `${b.subdistrict}(평균 평당 ${Math.round(insight.avg_pplp_manwon).toLocaleString()}만 원)은 '${insight.key_drivers[0]}'이 핵심 상승 동력이나, '${insight.risks[0]}' 리스크를 감안해 실질 임대수익률(Cap Rate)과 매입 단가 적정성을 병행 검증할 것을 권고합니다.`;
+
+        return {
+          source: "quantitative",
+          sections: [
+            { title: "1. 적정가 및 괴리율 판정", body: sec1 },
+            { title: "2. 일반회귀(OLS) 대비 공간회귀(SEM) 파급효과 해석", body: sec2 },
+            { title: "3. 인근 비교사례 대조 및 투자 리스크 제언", body: sec3 }
+          ]
+        };
+      }
+
+      function renderOpinionBox(opinion) {
+        const box = $("aiOpinionBox");
+        if (!box) return;
+        const badge = opinion.source === "live_gemini_agent"
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Vercel Gemini Live Agent</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">True Value 정량 Agentic 엔진</span>`;
+
+        box.innerHTML = `
+          <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-200">
+            <span class="text-xs font-extrabold text-slate-900">True Value 최종 감정평가 의견서</span>
+            ${badge}
+          </div>
+          <div class="space-y-2.5">
+            ${opinion.sections.map((s) => `
+              <div>
+                <div class="text-[11px] font-bold text-slate-900 mb-0.5">${s.title}</div>
+                <p class="text-xs text-slate-700 leading-relaxed">${s.body}</p>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function restoreCachedAgentUI(b, opinion) {
+        const sign = b.valuation.sem_spatial_spillover_pct >= 0 ? "+" : "";
+        setStepUI(1, "done", `SEM ${b.valuation.sem_fair_price_202612_eok}억 / ${sign}${b.valuation.sem_spatial_spillover_pct}%`);
+        setStepUI(2, "done", `최근접 ${b.nearby_comparables.length}건 대조`);
+        setStepUI(3, "done", `${b.subdistrict}`);
+        setStepUI(4, "done", "의견서 생성 완료");
+        renderOpinionBox(opinion);
+      }
+
+      async function runAgenticWorkflow() {
+        if (isAgentRunning) return;
+        const b = APP_DATA.demo_buildings.find((item) => item.id === selectedId);
+        if (!b) return;
+
+        isAgentRunning = true;
+        const btn = $("runAgentBtn");
+        const box = $("aiOpinionBox");
+        if (btn) { btn.disabled = true; btn.classList.add("opacity-70"); }
+
+        try {
+          const sign = b.valuation.sem_spatial_spillover_pct >= 0 ? "+" : "";
+          setStepUI(1, "running", "SEM 적정가 조회중...");
+          setStepUI(2, "idle", "인근 비교거래 5건");
+          setStepUI(3, "idle", "세부 상권·리스크");
+          setStepUI(4, "idle", "최종 감정평가 의견서");
+          if (box) box.innerHTML = `<div class="text-xs text-blue-700 font-semibold animate-pulse">① get_spatial_valuation() 호출 중 — SEM 적정가 및 공간 파급효과(λWu) 검증...</div>`;
+          await new Promise((r) => setTimeout(r, 340));
+          setStepUI(1, "done", `SEM ${b.valuation.sem_fair_price_202612_eok}억 / ${sign}${b.valuation.sem_spatial_spillover_pct}%`);
+
+          setStepUI(2, "running", "비교사례 5건 대조중...");
+          if (box) box.innerHTML = `<div class="text-xs text-blue-700 font-semibold animate-pulse">② get_nearby_comparables() 호출 중 — 반경 내 최근접 비교거래 5건 대조...</div>`;
+          await new Promise((r) => setTimeout(r, 340));
+          setStepUI(2, "done", `최근접 ${b.nearby_comparables.length}건 대조`);
+
+          setStepUI(3, "running", "상권 리포트 결합중...");
+          if (box) box.innerHTML = `<div class="text-xs text-blue-700 font-semibold animate-pulse">③ get_district_insight() 호출 중 — ${b.subdistrict} 상권 동인 및 리스크 분석...</div>`;
+          await new Promise((r) => setTimeout(r, 340));
+          setStepUI(3, "done", `${b.subdistrict}`);
+
+          setStepUI(4, "running", "의견서 합성중...");
+          if (box) box.innerHTML = `<div class="text-xs text-indigo-700 font-semibold animate-pulse">④ generate_appraisal_opinion() 실행 중 — 최종 감정평가 의견서 작성...</div>`;
+
+          let finalOpinion = null;
+
+          // 1) Try Vercel Serverless Function /api/appraise
+          try {
+            const resp = await fetch("/api/appraise", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ buildingId: b.id })
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data && data.report) {
+                const paras = data.report.split(/\n\n+/).filter(Boolean);
+                finalOpinion = {
+                  source: data.mode === "live_gemini_agent" ? "live_gemini_agent" : "quantitative",
+                  sections: paras.map((p, i) => ({
+                    title: i === 0 ? "1. 적정가 및 괴리율 판정" : i === 1 ? "2. 공간회귀(SEM) 파급효과 해석" : `3. 비교사례 및 투자 제언`,
+                    body: p.replace(/^\[.*?\]\s*/, "").replace(/^\d+\.\s*[^:]+:\s*/, "")
+                  }))
+                };
+              }
+            }
+          } catch (e) {
+            // Static/preview mode: gracefully fall through to quantitative synthesis
+          }
+
+          // 2) Seamless quantitative synthesis fallback
+          if (!finalOpinion) {
+            await new Promise((r) => setTimeout(r, 280));
+            finalOpinion = buildQuantitativeOpinion(b);
+          }
+
+          setStepUI(4, "done", "의견서 생성 완료");
+          aiOpinionCache[b.id] = finalOpinion;
+          renderOpinionBox(finalOpinion);
+        } catch (err) {
+          console.error(err);
+        } finally {
+          if (btn) { btn.disabled = false; btn.classList.remove("opacity-70"); }
+          isAgentRunning = false;
+        }
+      }
+
+      // =========================================================================
+      // 8. A4 1-PAGE PDF SUMMARY REPORT RENDERER & EXPORTER
+      // =========================================================================
+      function renderA4Report(b) {
+        const sheet = $("pdf-report-sheet");
+        if (!sheet) return;
+
+        const opinion = aiOpinionCache[b.id] || buildQuantitativeOpinion(b);
+        const v = b.valuation;
+        const s = b.specs;
+        const isPosSpill = v.sem_spatial_spillover_eok >= 0;
+        const gapStr = `${v.gap_pct > 0 ? "+" : ""}${v.gap_pct.toFixed(1)}%`;
+        const codeNum = b.id.replace("seongsu_", "");
+
+        const maxVal = Math.max(b.transaction.actual_price_eok, v.ols_fair_price_eok, v.sem_fair_price_at_trade_eok, v.sem_intrinsic_price_eok) * 1.12;
+        const wActual = Math.max(8, (b.transaction.actual_price_eok / maxVal) * 100).toFixed(1);
+        const wOls = Math.max(8, (v.ols_fair_price_eok / maxVal) * 100).toFixed(1);
+        const wBase = Math.max(8, ((isPosSpill ? v.sem_intrinsic_price_eok : v.sem_fair_price_at_trade_eok) / maxVal) * 100).toFixed(1);
+        const wSpill = Math.max(0, (Math.abs(v.sem_spatial_spillover_eok) / maxVal) * 100).toFixed(1);
+
+        const top4 = [...b.factor_contributions]
+          .sort((a, c) => Math.abs(c.impact_pct) - Math.abs(a.impact_pct))
+          .slice(0, 4);
+        const maxFactorAbs = Math.max(...top4.map((f) => Math.abs(f.impact_pct)), 10);
+
+        sheet.innerHTML = `
+          <!-- Header -->
+          <div class="border-b-2 border-[#0f172a] pb-3 flex items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <div class="w-6 h-6 rounded-md bg-[#0f172a] flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M6 20V8l6-4 6 4v12M9.5 13.5l2 2 3.5-4" />
+                  </svg>
+                </div>
+                <span class="text-base font-extrabold tracking-tight text-[#0f172a]">True Value</span>
+                <span class="text-[9px] font-bold tracking-widest uppercase text-slate-400 border-l border-slate-300 pl-2">COMMERCIAL REAL ESTATE VALUATION BRIEF</span>
+              </div>
+              <h1 class="text-xl font-extrabold text-slate-900 mt-1">${b.name} <span class="text-xs font-semibold text-slate-500 ml-1">${b.subdistrict}</span></h1>
+              <p class="text-[11px] text-slate-600 mt-0.5">${b.road_address} (${b.dong}) · 대지 ${s.land_area_m2}㎡ (${s.land_area_pyeong}평) · 연면적 ${s.building_area_m2.toLocaleString()}㎡</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[9px] font-mono text-slate-500">REPORT ID: TV-2026-${codeNum}</div>
+              <div class="text-[9px] text-slate-500 mb-1.5">평가기준일: 2026.12</div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border-2 font-extrabold text-xs" style="border-color:${v.status_color};color:${v.status_color};background:${v.status_color}12;">
+                <span class="w-2 h-2 rounded-full" style="background:${v.status_color};"></span>
+                판정: ${v.status_label} (${gapStr})
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 KPI Strip -->
+          <div class="grid grid-cols-4 gap-2.5 my-3">
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+              <div class="text-[9px] font-bold text-slate-500">최근 실거래가 (${fmtYm(b.transaction.trade_ym)})</div>
+              <div class="text-base font-extrabold text-slate-900 mt-0.5">${b.transaction.actual_price_eok.toLocaleString()}억 원</div>
+              <div class="text-[9.5px] text-slate-500">평당 ${Math.round(b.transaction.actual_pplp_manwon).toLocaleString()}만 원</div>
+            </div>
+            <div class="rounded-lg border border-blue-200 bg-blue-50/60 p-2.5">
+              <div class="text-[9px] font-bold text-blue-700">SEM 거래시점 적정가</div>
+              <div class="text-base font-extrabold text-blue-950 mt-0.5">${v.sem_fair_price_at_trade_eok.toLocaleString()}억 원</div>
+              <div class="text-[9.5px] text-blue-700">평당 ${Math.round(v.sem_fair_pplp_at_trade_manwon).toLocaleString()}만 원</div>
+            </div>
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-2.5">
+              <div class="text-[9px] font-bold text-emerald-800">2026.12 추정 적정가</div>
+              <div class="text-base font-extrabold text-emerald-950 mt-0.5">${v.sem_fair_price_202612_eok.toLocaleString()}억 원</div>
+              <div class="text-[9.5px] text-emerald-700">평당 ${Math.round(v.sem_fair_pplp_202612_manwon).toLocaleString()}만 원</div>
+            </div>
+            <div class="rounded-lg border ${isPosSpill ? "border-amber-200 bg-amber-50/60" : "border-sky-200 bg-sky-50/60"} p-2.5">
+              <div class="text-[9px] font-bold ${isPosSpill ? "text-amber-800" : "text-sky-800"}">괴리율 &amp; 공간 파급효과</div>
+              <div class="text-base font-extrabold mt-0.5" style="color:${v.status_color};">${gapStr}</div>
+              <div class="text-[9.5px] font-bold ${isPosSpill ? "text-amber-700" : "text-sky-700"}">λWu ${isPosSpill ? "+" : ""}${v.sem_spatial_spillover_eok.toLocaleString()}억 (${isPosSpill ? "+" : ""}${v.sem_spatial_spillover_pct}%)</div>
+            </div>
+          </div>
+
+          <!-- 2-Column Middle: OLS vs SEM + Top 4 Factors | Building Specs -->
+          <div class="grid grid-cols-12 gap-3 my-1">
+            <div class="col-span-7 space-y-2.5">
+              <div class="rounded-lg border border-slate-200 p-2.5 bg-white">
+                <div class="text-[10px] font-extrabold text-slate-900 mb-2 flex items-center justify-between">
+                  <span>1. OLS vs SEM 공간회귀 가치 분해 (단위: 억원)</span>
+                  <span class="text-[9px] font-normal text-slate-500">기초가치(Xβ) + 파급효과(λWu)</span>
+                </div>
+                <div class="space-y-1.5 text-[9.5px]">
+                  <div class="flex items-center gap-2">
+                    <span class="w-16 text-slate-600 font-semibold shrink-0">실거래가</span>
+                    <div class="flex-1 bg-slate-100 rounded h-4 overflow-hidden"><div class="h-full bg-[#0f172a] rounded" style="width:${wActual}%"></div></div>
+                    <span class="w-14 text-right font-bold text-slate-900">${b.transaction.actual_price_eok.toLocaleString()}억</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-16 text-slate-600 font-semibold shrink-0">일반 OLS</span>
+                    <div class="flex-1 bg-slate-100 rounded h-4 overflow-hidden"><div class="h-full bg-slate-400 rounded" style="width:${wOls}%"></div></div>
+                    <span class="w-14 text-right font-bold text-slate-700">${v.ols_fair_price_eok.toLocaleString()}억</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-16 text-blue-700 font-bold shrink-0">SEM 적정</span>
+                    <div class="flex-1 bg-slate-100 rounded h-4 overflow-hidden flex">
+                      <div class="h-full bg-blue-500" style="width:${wBase}%"></div>
+                      <div class="h-full ${isPosSpill ? "bg-amber-500" : "bg-sky-300"}" style="width:${wSpill}%"></div>
+                    </div>
+                    <span class="w-14 text-right font-extrabold text-blue-900">${v.sem_fair_price_at_trade_eok.toLocaleString()}억</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-lg border border-slate-200 p-2.5 bg-white">
+                <div class="text-[10px] font-extrabold text-slate-900 mb-1.5">2. 상위 4개 가격 결정 요인 기여도 (성수동 평균 대비)</div>
+                <div class="space-y-1 text-[9.5px]">
+                  ${top4.map((f) => {
+                    const isP = f.impact_pct >= 0;
+                    const barW = Math.min(100, Math.max(8, (Math.abs(f.impact_pct) / maxFactorAbs) * 100)).toFixed(0);
+                    const barColor = f.factor === "spatial_spillover" ? (isP ? "#f59e0b" : "#0284c7") : (isP ? "#10b981" : "#f43f5e");
+                    return `
+                      <div class="flex items-center gap-2">
+                        <span class="w-36 truncate text-slate-700 font-medium shrink-0">${f.label}</span>
+                        <div class="flex-1 bg-slate-100 rounded h-2.5 overflow-hidden">
+                          <div class="h-full rounded" style="width:${barW}%;background:${barColor};"></div>
+                        </div>
+                        <span class="w-12 text-right font-bold" style="color:${barColor};">${isP ? "+" : ""}${f.impact_pct}%</span>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-5 rounded-lg border border-slate-200 p-2.5 bg-white">
+              <div class="text-[10px] font-extrabold text-slate-900 mb-1.5">3. 건축물 물리적·입지 스펙 요약</div>
+              <table class="w-full text-[9.5px] divide-y divide-slate-100">
+                <tbody>
+                  <tr><td class="py-1 text-slate-500">대지면적</td><td class="py-1 text-right font-bold text-slate-900">${s.land_area_m2}㎡ (${s.land_area_pyeong}평)</td></tr>
+                  <tr><td class="py-1 text-slate-500">연면적 / 용적률</td><td class="py-1 text-right font-bold text-slate-900">${s.building_area_m2.toLocaleString()}㎡ (${s.actual_far_pct}%)</td></tr>
+                  <tr><td class="py-1 text-slate-500">준공연도</td><td class="py-1 text-right font-bold text-slate-900">${s.built_year}년</td></tr>
+                  <tr><td class="py-1 text-slate-500">규모 (층수)</td><td class="py-1 text-right font-bold text-slate-900">지상 ${s.floors_above}층 / 지하 ${s.floors_below}층</td></tr>
+                  <tr><td class="py-1 text-slate-500">용도지역 / 주용도</td><td class="py-1 text-right font-bold text-slate-900">${s.zoning} / ${s.main_use}</td></tr>
+                  <tr><td class="py-1 text-slate-500">도로조건</td><td class="py-1 text-right font-bold text-slate-900">${s.road_condition}</td></tr>
+                  <tr><td class="py-1 text-slate-500">승강기 / 주차</td><td class="py-1 text-right font-bold text-slate-900">${s.elevator_cnt}대 / ${s.parking_cnt}대</td></tr>
+                  <tr><td class="py-1 text-slate-500">최근접 지하철역</td><td class="py-1 text-right font-bold text-slate-900">${s.nearest_station} (${Math.round(s.dist_subway_m)}m)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Nearby 5 Comparables Compact Table -->
+          <div class="my-2 rounded-lg border border-slate-200 overflow-hidden bg-white">
+            <div class="px-2.5 py-1.5 bg-slate-50 border-b border-slate-200 text-[10px] font-extrabold text-slate-900">
+              4. 반경 내 최근접 비교 거래 사례 (Top 5)
+            </div>
+            <table class="w-full text-[9px] text-left">
+              <thead class="bg-slate-50/70 text-slate-500 border-b border-slate-100">
+                <tr>
+                  <th class="px-2.5 py-1 font-semibold">비교 대상 건물/주소</th>
+                  <th class="px-2 py-1 font-semibold text-right">직선거리</th>
+                  <th class="px-2 py-1 font-semibold text-right">거래월</th>
+                  <th class="px-2 py-1 font-semibold text-right">대지면적</th>
+                  <th class="px-2 py-1 font-semibold text-right">준공</th>
+                  <th class="px-2 py-1 font-semibold text-right">실거래가</th>
+                  <th class="px-2.5 py-1 font-semibold text-right">토지 평당가</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${b.nearby_comparables.map((c) => `
+                  <tr>
+                    <td class="px-2.5 py-1 font-bold text-slate-800">${c.name}</td>
+                    <td class="px-2 py-1 text-right text-blue-700 font-semibold">${Math.round(c.distance_m)}m</td>
+                    <td class="px-2 py-1 text-right text-slate-600">${fmtYm(c.trade_ym)}</td>
+                    <td class="px-2 py-1 text-right text-slate-600">${c.land_area_m2}㎡</td>
+                    <td class="px-2 py-1 text-right text-slate-600">${c.built_year}년</td>
+                    <td class="px-2 py-1 text-right font-bold text-slate-900">${c.actual_price_eok.toLocaleString()}억</td>
+                    <td class="px-2.5 py-1 text-right font-semibold text-slate-700">${Math.round(c.price_per_land_pyeong_manwon).toLocaleString()}만</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- True Value AI Appraisal Opinion -->
+          <div class="my-1.5 rounded-lg border border-slate-300 bg-slate-50/80 p-3 flex-1">
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="text-[10.5px] font-extrabold text-[#0f172a]">5. True Value Agentic AI 종합 감정평가 의견</div>
+              <span class="text-[8.5px] font-semibold text-slate-500">${opinion.source === "live_gemini_agent" ? "Gemini Function Calling 기반" : "SEM 공간회귀 정량 종합"}</span>
+            </div>
+            <div class="space-y-2">
+              ${opinion.sections.map((sec) => `
+                <div>
+                  <div class="text-[9.5px] font-bold text-slate-900 mb-0.5">${sec.title}</div>
+                  <p class="text-[9px] text-slate-700 leading-[1.45]">${sec.body}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Mathematical Footer -->
+          <div class="mt-2 pt-2 border-t border-slate-300 flex items-center justify-between text-[8px] text-slate-500">
+            <div>
+              <strong>SEM 모형:</strong> y = Xβ + u, u = λWu + ε (n=107, λ=0.5724, p&lt;0.0001, ln R²=0.9141, MedAPE=15.7%, 잔차 Moran's I=0.0046)
+            </div>
+            <div class="text-right shrink-0 ml-2">
+              © 2026 True Value · 참고용 분석 보고서
+            </div>
+          </div>
+        `;
+      }
+
+      function openPdfModal() {
+        const b = APP_DATA.demo_buildings.find((item) => item.id === selectedId);
+        if (!b) return;
+        renderA4Report(b);
+        if ($("pdfStatusBanner")) $("pdfStatusBanner").classList.add("hidden");
+        const modal = $("pdfModal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      }
+
+      async function downloadPdfDirect() {
+        const b = APP_DATA.demo_buildings.find((item) => item.id === selectedId);
+        if (!b) return;
+        const btn = $("downloadPdfBtn");
+        const btnText = $("downloadPdfBtnText");
+        const banner = $("pdfStatusBanner");
+        const bannerText = $("pdfStatusText");
+
+        if (btn) btn.disabled = true;
+        if (btnText) btnText.textContent = "PDF 생성 중...";
+        if (banner) banner.classList.add("hidden");
+
+        try {
+          if (typeof html2pdf === "undefined") throw new Error("html2pdf not loaded");
+          const sheet = $("pdf-report-sheet");
+          const safeName = b.name.replace(/\s+/g, "_");
+          await html2pdf()
+            .set({
+              margin: 0,
+              filename: `TrueValue_${safeName}_1p_요약보고서.pdf`,
+              image: { type: "jpeg", quality: 0.98 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+              jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+            })
+            .from(sheet)
+            .save();
+        } catch (err) {
+          if (bannerText) bannerText.textContent = "직접 PDF 다운로드 중 일시적 오류가 발생했습니다. 우측 [인쇄 / PDF 저장 (고해상도)] 버튼을 사용해 주세요.";
+          if (banner) banner.classList.remove("hidden");
+        } finally {
+          if (btn) btn.disabled = false;
+          if (btnText) btnText.textContent = "PDF 파일 바로 다운로드";
+        }
+      }
+
+      // =========================================================================
+      // 9. UI EVENTS & BOOTSTRAP
+      // =========================================================================
+      function initUIEvents() {
+        // Filter Pills
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeFilter = btn.dataset.filter;
+            document.querySelectorAll(".filter-btn").forEach((el) => {
+              el.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+              el.classList.add("text-slate-300");
+            });
+            btn.classList.add("bg-white", "text-slate-900", "shadow-sm");
+            btn.classList.remove("text-slate-300");
+
+            const filtered = APP_DATA.demo_buildings.filter(
+              (b) => activeFilter === "ALL" || b.valuation.status_code === activeFilter
+            );
+            if (filtered.length > 0 && !filtered.some((b) => b.id === selectedId)) {
+              selectBuilding(filtered[0].id, true);
+            } else {
+              renderDemoMarkers();
+              renderQuickSelectStrip();
+            }
+          });
+        });
+
+        // Spillover Toggle
+        const spillToggle = $("spilloverToggle");
+        if (spillToggle) {
+          spillToggle.addEventListener("change", (e) => {
+            if (!map || !spilloverLayer) return;
+            if (e.target.checked) map.addLayer(spilloverLayer);
+            else map.removeLayer(spilloverLayer);
+          });
+        }
+
+        // Map Mode Switcher
+        if ($("modeHotBtn")) $("modeHotBtn").addEventListener("click", () => switchMapMode("hot"));
+        if ($("modeVectorBtn")) $("modeVectorBtn").addEventListener("click", () => switchMapMode("vector"));
+        if ($("modeSatBtn")) $("modeSatBtn").addEventListener("click", () => switchMapMode("satellite"));
+
+        // Model Verification Modal
+        const modelModal = $("modelModal");
+        if ($("openModelModalBtn") && modelModal) {
+          $("openModelModalBtn").addEventListener("click", () => {
+            modelModal.classList.remove("hidden");
+            modelModal.classList.add("flex");
+          });
+        }
+        if ($("closeModelModalBtn") && modelModal) {
+          $("closeModelModalBtn").addEventListener("click", () => {
+            modelModal.classList.add("hidden");
+            modelModal.classList.remove("flex");
+          });
+        }
+        if (modelModal) {
+          modelModal.addEventListener("click", (e) => {
+            if (e.target === modelModal) {
+              modelModal.classList.add("hidden");
+              modelModal.classList.remove("flex");
+            }
+          });
+        }
+
+        // Populate SEM Coefficients Table
+        const coefTbody = $("semCoefTableBody");
+        if (coefTbody) {
+          coefTbody.innerHTML = APP_DATA.model_comparison.sem.coefficients.map((c) => `
+            <tr>
+              <td class="px-3.5 py-2 font-medium text-slate-800">${c.label}</td>
+              <td class="px-3.5 py-2 text-right font-mono ${c.coef >= 0 ? "text-emerald-700" : "text-rose-600"} font-semibold">${c.coef > 0 ? "+" : ""}${c.coef.toFixed(4)}</td>
+              <td class="px-3.5 py-2 text-right font-mono text-slate-500">${c.se.toFixed(4)}</td>
+              <td class="px-3.5 py-2 text-right font-mono ${c.p_value < 0.05 ? "font-bold text-slate-900" : "text-slate-400"}">${c.p_value.toFixed(4)}</td>
+            </tr>
+          `).join("");
+        }
+
+        // Agentic AI Button
+        if ($("runAgentBtn")) $("runAgentBtn").addEventListener("click", runAgenticWorkflow);
+
+        // PDF Modal
+        if ($("headerPdfBtn")) $("headerPdfBtn").addEventListener("click", openPdfModal);
+        if ($("openPdfReportBtn")) $("openPdfReportBtn").addEventListener("click", openPdfModal);
+        const pdfModal = $("pdfModal");
+        if ($("closePdfModalBtn") && pdfModal) {
+          $("closePdfModalBtn").addEventListener("click", () => {
+            pdfModal.classList.add("hidden");
+            pdfModal.classList.remove("flex");
+          });
+        }
+        if (pdfModal) {
+          pdfModal.addEventListener("click", (e) => {
+            if (e.target === pdfModal) {
+              pdfModal.classList.add("hidden");
+              pdfModal.classList.remove("flex");
+            }
+          });
+        }
+        if ($("closePdfBannerBtn")) {
+          $("closePdfBannerBtn").addEventListener("click", () => {
+            if ($("pdfStatusBanner")) $("pdfStatusBanner").classList.add("hidden");
+          });
+        }
+        if ($("downloadPdfBtn")) $("downloadPdfBtn").addEventListener("click", downloadPdfDirect);
+        if ($("printPdfBtn")) $("printPdfBtn").addEventListener("click", () => window.print());
+      }
+
+      function initApp() {
+        try {
+          initMap();
+          initUIEvents();
+          selectBuilding("seongsu_04", false);
+          setTimeout(() => {
+            if (map) map.invalidateSize();
+          }, 250);
+        } catch (err) {
+          console.error("True Value Init Error:", err);
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", initApp);
+      window.addEventListener("resize", () => {
+        if (map) map.invalidateSize();
+      });
+    })();
+  </script>
+</body>
+</html>
